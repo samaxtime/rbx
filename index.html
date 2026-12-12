@@ -1,9 +1,51 @@
 <!DOCTYPE html>
-<html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RADIO SAMAX - TEST</title>
+<style>
+  body { background: #111; color: white; font-family: Arial; text-align: center; padding: 40px; }
+  h1 { color: #ffcc00; font-size: 40px; }
+  .box { background: #222; padding: 30px; border-radius: 20px; max-width: 500px; margin: auto; }
+  audio { width: 100%; margin-top: 20px; }
+  button { background: #ffcc00; color: black; border: none; padding: 15px 30px; font-size: 20px; border-radius: 50px; cursor: pointer; font-weight: bold; margin: 10px; }
+  .status { margin-top: 15px; color: #00ff00; }
+</style>
+</head>
 <body>
-<h1>RADIO SAMAX HTTPS TEST</h1>
-<audio controls src="https://bundle-describing-skill-tongue.trycloudflare.com/live"></audio>
-<br><br>
-<button onclick="document.querySelector('audio').play()">▶️ PLAY</button>
+
+<h1>🎧 RADIO SAMAX 🎧</h1>
+<p>DJ FRIREWAL - TEST</p>
+
+<div class="box">
+  <h2>🔴 IN ONDA</h2>
+  
+  <!-- TEST TUNNEL FISSO -->
+  <audio id="player" controls autoplay>
+    <source src="https://radio.radiosamax.com/live" type="audio/mpeg">
+    Il tuo browser non supporta l'audio.
+  </audio>
+
+  <br>
+  <button onclick="document.getElementById('player').play()">▶️ PLAY</button>
+  <button onclick="document.getElementById('player').pause()">⏸️ PAUSA</button>
+
+  <p class="status" id="status">Provo a connettermi a radio.radiosamax.com...</p>
+</div>
+
+<br>
+<p>Se non si sente, controlla:</p>
+<p>1. Icecast acceso? -> http://localhost:8000</p>
+<p>2. Mixxx IN ONDA?</p>
+<p>3. Tunnel acceso? -> cloudflared tunnel run radio-samax</p>
+
+<script>
+  const p = document.getElementById('player');
+  const s = document.getElementById('status');
+  p.onplaying = () => s.innerHTML = "✅ SI SENTE! TUNNEL FISSO FUNZIONA!";
+  p.onerror = () => s.innerHTML = "❌ ERRORE - Tunnel spento o Mixxx non in onda";
+</script>
+
 </body>
 </html>
