@@ -34,75 +34,74 @@
 </style>
 </head>
 <body>
-
 <div class="logo">RADIO <span>SAMAX</span></div>
-<div class="sottotitolo">La radio di Samax - Musica, Diretta, Passione</div>
-
-<div id="badge" class="badge offline">● OFFLINE - CLICCA PLAY</div>
-
+<div class="sottotitolo">Samaxtime - La radio che ti fa ballare</div>
+<div id="badge" class="badge offline">● OFFLINE</div>
 <div class="vinile" id="vinile"></div>
-
 <div class="card">
-  <h2>🔴 In Diretta Ora</h2>
-  <p>Mixxx → Icecast → A te! Direttamente dal mio studio con MX Linux.</p>
+  <h2>🎧 Ora in Onda da Mixxx</h2>
+  <p id="titolo">Collegamento a Mixxx...</p>
+  <p id="ascoltatori" style="margin-top:6px;font-size:12px;color:#00e676"></p>
 </div>
-
-<!-- PLAYER -->
-<button class="play-btn" id="playBtn" onclick="togglePlay()">▶ ASCOLTA ORA</button>
-<input type="range" id="volume" min="0" max="100" value="80" onchange="cambiaVolume(this.value)">
-<p style="font-size:12px;color:#888;margin-top:6px">Se non parte, clicca qui sotto:</p>
-
-<a class="btn" id="linkDiretto" href="http://INSERISCI-IL-TUO-IP-PUBBLICO:8000/live" target="_blank">▶ APRI STREAM IN NUOVA PAGINA</a>
-
-<audio id="radioPlayer" preload="none">
-  <source src="http://INSERISCI-IL-TUO-IP-PUBBLICO:8000/live" type="audio/mpeg">
-</audio>
-
+<audio id="radio" preload="none"></audio>
+<button class="play-btn" id="playBtn" onclick="playRadio()">▶️ ASCOLTA IN DIRETTA</button>
+<input type="range" id="volume" min="0" max="100" value="80" oninput="cambiaVolume(this.value)">
+<p style="font-size:12px;color:#aaa;margin-top:8px">🔊 Volume - usa la barra qui sopra</p>
 <div class="prog">
   <h3>📻 Programmazione</h3>
-  <div class="prog-item"><b>Samax Time</b><span>Ogni sera - Musica, chiacchiere e diretta</span></div>
-  <div class="prog-item"><b>Mixxx Live</b><span>Mixati live da Mixxx</span></div>
-  <div class="prog-item"><b>On Demand</b><span>Se non senti niente, la radio è spenta. Torna più tardi!</span></div>
+  <div class="prog-item"><b>Samba & Bossa</b><span>Tutti i giorni - Jorge Ben, samba, funk</span></div>
+  <div class="prog-item"><b>Samaxtime Live</b><span>Venerdì e Sabato sera - Diretta con te</span></div>
+  <div class="prog-item"><b>Notte Samax</b><span>Ogni notte - Musica chill</span></div>
 </div>
-
-<div class="footer">© 2026 RADIO SAMAX - samaxtime - Powered by MX Linux + Icecast + Mixxx</div>
-
+<a href="https://wa.me/393000000000" class="btn">💬 Richiedi una Canzone su WhatsApp</a>
+<div class="footer">© 2026 RADIO SAMAX - Samaxtime<br>Powered by Mixxx + Icecast</div>
 <script>
-let player = document.getElementById('radioPlayer');
-let btn = document.getElementById('playBtn');
-let badge = document.getElementById('badge');
-let vinile = document.getElementById('vinile');
-let staSuonando = false;
+// ===== CAMBIA SOLO QUESTA RIGA QUI SOTTO =====
+const IP = "TUO-IP-PUBBLICO";
+// ==============================================
+// Esempio: const IP = "79.45.123.67";
+// Per trovarlo: su Google scrivi "mio ip"
 
-function togglePlay(){
-  if(!staSuonando){
-    player.play().then(()=>{
-      staSuonando = true;
-      btn.innerHTML = "⏸ PAUSA";
-      btn.classList.add('inonda');
-      badge.innerHTML = "● ON AIR - SEI IN ASCOLTO";
-      badge.className = "badge online";
-      vinile.classList.add('on');
-    }).catch(()=>{
-      alert("Il browser ha bloccato l'audio HTTP! Clicca il bottone rosso sotto per aprire lo stream!");
-      window.open(document.getElementById('linkDiretto').href, '_blank');
-    });
+const audio = document.getElementById('radio');
+const btn = document.getElementById('playBtn');
+const vinile = document.getElementById('vinile');
+const badge = document.getElementById('badge');
+
+function playRadio(){
+  if(audio.paused){
+    audio.src = "http://" + IP + ":8000/live";
+    audio.play();
+    btn.innerText = '⏸️ PAUSA';
+    btn.classList.add('inonda');
+    vinile.classList.add('on');
+    badge.innerText = '● IN ONDA';
+    badge.className = 'badge online';
   } else {
-    player.pause();
-    staSuonando = false;
-    btn.innerHTML = "▶ ASCOLTA ORA";
+    audio.pause();
+    btn.innerText = '▶️ ASCOLTA IN DIRETTA';
     btn.classList.remove('inonda');
-    badge.innerHTML = "● PAUSA";
-    badge.className = "badge offline";
     vinile.classList.remove('on');
   }
 }
+function cambiaVolume(v){ audio.volume = v / 100; }
+audio.volume = 0.8;
 
-function cambiaVolume(v){
-  player.volume = v / 100;
+function aggiornaTitolo(){
+  fetch('http://' + IP + ':8000/status-json.xsl')
+    .then(r => r.json())
+    .then(d => {
+      if(d.icestats && d.icestats.source){
+        let s = d.icestats.source;
+        if(Array.isArray(s)) s = s[0];
+        document.getElementById('titolo').innerText = 'In Onda: ' + (s.title || 'Mixxx Live');
+        document.getElementById('ascoltatori').innerText = '👥 ' + (s.listeners || 0) + ' ascoltatori';
+        badge.innerText = '● IN ONDA';
+        badge.className = 'badge online';
+      }
+    }).catch(e => {});
 }
-player.volume = 0.8;
+aggiornaTitolo();
+setInterval(aggiornaTitolo, 10000);
 </script>
-
 </body>
 </html>
