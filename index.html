@@ -27,7 +27,6 @@
   .prog-item b{font-size:15px}
   .prog-item span{font-size:12px;color:#aaa;display:block;margin-top:3px}
   .footer{margin-top:30px;color:#666;font-size:12px}
-  /* PLAYER - SENZA BARRA VOLUME */
   .player-card{background:#1a1a1a;border:2px solid #ff1e1e;border-radius:16px;max-width:520px;margin:14px auto;padding:20px;text-align:center}
   .player-btn{background:#ff1e1e;color:#fff;border:none;width:90px;height:90px;border-radius:50%;font-size:36px;cursor:pointer;box-shadow:0 0 20px #ff1e1e}
   .player-btn:active{transform:scale(0.95)}
@@ -42,12 +41,10 @@
 
 <div id="stato" class="badge offline">● OFFLINE - RADIO SPENTA</div>
 
-<!-- PLAYER RADIO SAMAX - SENZA VOLUME -->
 <div class="player-card">
   <button id="playBtn" class="player-btn" onclick="togglePlay()">▶️</button>
   <div id="playerText" class="player-text">▶️ PREMI PLAY PER ASCOLTARE</div>
   <div class="player-sub">🔴 RADIO SAMAX - In Diretta</div>
-  <!-- Audio nascosto, senza controls = senza barra volume -->
   <audio id="radioAudio" preload="none"></audio>
 </div>
 
@@ -69,17 +66,11 @@
 
 <script>
 // ============================================================
-// 0. LINK PUBBLICO DELLO STREAM - CAMBIA SOLO QUESTA RIGA!
-// Metti qui il link che ti dà l'host radio, esempio:
-// https://tuo-host.com:8000/stream
-// https://tuo-host.com:8000/radio.mp3
-// http://123.45.67.89:8000/stream
+// LINK PUBBLICO GIUSTO - QUESTO È IL TUO DOMINIO
+// Se l'host ti ha dato un link diverso, incollalo qui al posto di questo!
 // ============================================================
 const STREAM_URL = "https://radiosamax.com:8000/stream";
 
-// ============================================================
-// PLAYER - PLAY / PAUSA, SENZA VOLUME
-// ============================================================
 let inRiproduzione = false;
 const audioEl = document.getElementById('radioAudio');
 const playBtn = document.getElementById('playBtn');
@@ -104,14 +95,8 @@ function togglePlay(){
   }
 }
 
-// ============================================================
-// 1. LINK FOGLIO GOOGLE - INCOLLA QUI IL TUO LINK CSV
-// ============================================================
 const SHEET_CSV_URL = "INCOLLA QUI IL LINK DEL TUO FOGLIO GOOGLE";
 
-// ============================================================
-// 2. FIX DATE ITALIANE - capisce "18 novembre 2026"
-// ============================================================
 const MESI_ITA = {
   'gennaio':0,'febbraio':1,'marzo':2,'aprile':3,
   'maggio':4,'giugno':5,'luglio':6,'agosto':7,
@@ -125,20 +110,10 @@ function parseDataOra(dataStr, oraStr){
   oraStr = String(oraStr || "00:00").trim();
   let giorno, mese, anno;
   let m = dataStr.match(/(\d{1,2})\s+([a-zà]+)\s+(\d{4})/);
-  if(m){
-    giorno = parseInt(m[1]);
-    mese = MESI_ITA[m[2]];
-    anno = parseInt(m[3]);
-  } else if(dataStr.includes('/')){
-    let p = dataStr.split('/');
-    giorno = parseInt(p[0]); mese = parseInt(p[1])-1; anno = parseInt(p[2]);
-  } else if(dataStr.includes('-')){
-    let p = dataStr.split('-');
-    if(p[0].length === 4){ anno=parseInt(p[0]); mese=parseInt(p[1])-1; giorno=parseInt(p[2]); }
-    else { giorno=parseInt(p[0]); mese=parseInt(p[1])-1; anno=parseInt(p[2]); }
-  } else {
-    return null;
-  }
+  if(m){ giorno = parseInt(m[1]); mese = MESI_ITA[m[2]]; anno = parseInt(m[3]); }
+  else if(dataStr.includes('/')){ let p = dataStr.split('/'); giorno = parseInt(p[0]); mese = parseInt(p[1])-1; anno = parseInt(p[2]); }
+  else if(dataStr.includes('-')){ let p = dataStr.split('-'); if(p[0].length === 4){ anno=parseInt(p[0]); mese=parseInt(p[1])-1; giorno=parseInt(p[2]); } else { giorno=parseInt(p[0]); mese=parseInt(p[1])-1; anno=parseInt(p[2]); } }
+  else { return null; }
   if(mese===undefined || isNaN(giorno) || isNaN(anno)) return null;
   let o = oraStr.match(/(\d{1,2})[:.](\d{2})/);
   let ore = o ? parseInt(o[1]) : 0;
@@ -172,8 +147,6 @@ function parseCSV(text){
 }
 
 let programmi = [];
-let programmaCorrente = null;
-
 async function carica(){
   try{
     let res = await fetch(SHEET_CSV_URL);
@@ -226,7 +199,6 @@ function aggiorna(){
     countEl.textContent = "IN ONDA";
     labelEl.textContent = "Stai ascoltando ora";
     detEl.innerHTML = `<div class="ora">📅 ${inOnda.data} - 🕒 ${inOnda.ora}</div>`;
-    programmaCorrente = inOnda;
   } else if(prossimo){
     statoEl.textContent = "● OFFLINE - RADIO SPENTA";
     statoEl.className = "badge offline";
@@ -234,7 +206,6 @@ function aggiorna(){
     countEl.textContent = formatCountdown(prossimo.quando - ora);
     labelEl.textContent = "⏳ tra";
     detEl.innerHTML = `<div class="ora">📅 ${prossimo.data} - 🕒 ${prossimo.ora}</div>`;
-    programmaCorrente = prossimo;
   } else {
     titoloEl.innerHTML = `<h2>Nessun programma in arrivo</h2>`;
     countEl.textContent = "--:--:--";
