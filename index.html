@@ -3,25 +3,247 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TEST RADIO SAMAX</title>
+<title>RADIO SAMAX - In Diretta</title>
 <style>
-  body{background:#0a0a0a;color:#fff;font-family:Arial;text-align:center;padding:40px 15px}
-  h1{color:#ff1e1e;font-size:36px}
-  p{color:#ccc}
-  audio{width:100%;max-width:500px;margin:20px auto;display:block}
-  a{display:inline-block;background:#00c853;color:#fff;text-decoration:none;padding:14px 25px;border-radius:12px;font-weight:800;margin-top:10px}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#0a0a0a;color:#fff;font-family:Arial,Helvetica,sans-serif;text-align:center;padding:20px 12px 60px}
+  .logo{font-size:42px;font-weight:900;letter-spacing:2px;color:#ff1e1e;text-shadow:0 0 20px #ff1e1e}
+  .logo span{color:#fff}
+  .sottotitolo{color:#ccc;margin-top:4px;font-size:14px}
+  .badge{display:inline-block;margin:18px auto;padding:8px 18px;border-radius:20px;font-weight:800;font-size:14px}
+  .offline{background:#333;color:#ff5555}
+  .online{background:#00c853;color:#fff;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.6}}
+  .card{background:#1a1a1a;border:1px solid #333;border-radius:16px;max-width:520px;margin:14px auto;padding:20px;text-align:left}
+  .card h2{font-size:20px;margin-bottom:6px}
+  .card p{color:#bbb;font-size:14px;line-height:1.5}
+  .ora{font-size:13px;color:#ffcc00;margin-top:8px;font-weight:700}
+  .countdown{font-size:38px;font-weight:900;color:#ffcc00;margin:10px 0 2px;text-align:center;letter-spacing:2px}
+  .count-label{text-align:center;color:#aaa;font-size:13px}
+  .btn{display:block;max-width:520px;margin:16px auto;background:#ff1e1e;color:#fff;text-decoration:none;padding:14px;border-radius:12px;font-weight:800;font-size:17px;cursor:pointer;border:none}
+  .prog{max-width:520px;margin:20px auto;text-align:left}
+  .prog h3{margin-bottom:10px;font-size:18px}
+  .prog-item{background:#141414;border:1px solid #222;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .prog-item b{font-size:15px}
+  .prog-item span{font-size:12px;color:#aaa;display:block;margin-top:3px}
+  .footer{margin-top:30px;color:#666;font-size:12px}
+  /* PLAYER - SENZA BARRA VOLUME */
+  .player-card{background:#1a1a1a;border:2px solid #ff1e1e;border-radius:16px;max-width:520px;margin:14px auto;padding:20px;text-align:center}
+  .player-btn{background:#ff1e1e;color:#fff;border:none;width:90px;height:90px;border-radius:50%;font-size:36px;cursor:pointer;box-shadow:0 0 20px #ff1e1e}
+  .player-btn:active{transform:scale(0.95)}
+  .player-text{margin-top:12px;font-weight:800;font-size:16px}
+  .player-sub{color:#aaa;font-size:13px;margin-top:4px}
 </style>
 </head>
 <body>
-<h1>🎧 TEST RADIO SAMAX</h1>
-<p>Link di test:</p>
-<p><b>https://7703a58206df4d.app.lhr.life/live</b></p>
 
-<audio controls autoplay src="https://7703a58206df4d.app.lhr.life/live"></audio>
+<div class="logo">RADIO <span>SAMAX</span></div>
+<div class="sottotitolo">🎧 La tua radio - Musica, Dirette e Tanto Altro</div>
 
-<br>
-<a href="https://7703a58206df4d.app.lhr.life/live" target="_blank">▶️ APRI DIRETTAMENTE IL FLUSSO</a>
+<div id="stato" class="badge offline">● OFFLINE - RADIO SPENTA</div>
 
-<p style="margin-top:20px;font-size:13px;color:#888;">Se senti Ella Fitzgerald, FUNZIONA!</p>
+<!-- PLAYER RADIO SAMAX - SENZA VOLUME -->
+<div class="player-card">
+  <button id="playBtn" class="player-btn" onclick="togglePlay()">▶️</button>
+  <div id="playerText" class="player-text">▶️ PREMI PLAY PER ASCOLTARE</div>
+  <div class="player-sub">🔴 RADIO SAMAX - In Diretta</div>
+  <!-- Audio nascosto, senza controls = senza barra volume -->
+  <audio id="radioAudio" preload="none"></audio>
+</div>
+
+<div class="card">
+  <div id="titolo">Caricamento programma...</div>
+  <div id="countdown" class="countdown">--:--:--</div>
+  <div id="count-label" class="count-label">⏳ tra</div>
+  <div id="dettaglio"></div>
+</div>
+
+<a class="btn" href="https://radiosamax.com" onclick="location.reload();return false;">🔄 AGGIORNA</a>
+
+<div class="prog">
+  <h3>📅 Prossimi Programmi</h3>
+  <div id="lista">Caricamento...</div>
+</div>
+
+<div class="footer">© RADIO SAMAX - radiosamax.com<br><span id="orologio"></span></div>
+
+<script>
+// ============================================================
+// 0. LINK PUBBLICO DELLO STREAM - CAMBIA SOLO QUESTA RIGA!
+// Metti qui il link che ti dà l'host radio, esempio:
+// https://tuo-host.com:8000/stream
+// https://tuo-host.com:8000/radio.mp3
+// http://123.45.67.89:8000/stream
+// ============================================================
+const STREAM_URL = "https://radiosamax.com:8000/stream";
+
+// ============================================================
+// PLAYER - PLAY / PAUSA, SENZA VOLUME
+// ============================================================
+let inRiproduzione = false;
+const audioEl = document.getElementById('radioAudio');
+const playBtn = document.getElementById('playBtn');
+const playerText = document.getElementById('playerText');
+
+function togglePlay(){
+  if(!inRiproduzione){
+    audioEl.src = STREAM_URL;
+    audioEl.play().then(()=>{
+      inRiproduzione = true;
+      playBtn.textContent = "⏸️";
+      playerText.textContent = "🔴 STAI ASCOLTANDO RADIO SAMAX";
+    }).catch(()=>{
+      playerText.textContent = "⚠️ RADIO SPENTA AL MOMENTO - RIPROVA";
+    });
+  } else {
+    audioEl.pause();
+    audioEl.src = "";
+    inRiproduzione = false;
+    playBtn.textContent = "▶️";
+    playerText.textContent = "▶️ PREMI PLAY PER ASCOLTARE";
+  }
+}
+
+// ============================================================
+// 1. LINK FOGLIO GOOGLE - INCOLLA QUI IL TUO LINK CSV
+// ============================================================
+const SHEET_CSV_URL = "INCOLLA QUI IL LINK DEL TUO FOGLIO GOOGLE";
+
+// ============================================================
+// 2. FIX DATE ITALIANE - capisce "18 novembre 2026"
+// ============================================================
+const MESI_ITA = {
+  'gennaio':0,'febbraio':1,'marzo':2,'aprile':3,
+  'maggio':4,'giugno':5,'luglio':6,'agosto':7,
+  'settembre':8,'ottobre':9,'novembre':10,'dicembre':11,
+  'gen':0,'feb':1,'mar':2,'apr':3,'mag':4,'giu':5,'lug':6,'ago':7,'set':8,'ott':9,'nov':10,'dic':11
+};
+
+function parseDataOra(dataStr, oraStr){
+  if(!dataStr) return null;
+  dataStr = String(dataStr).trim().toLowerCase();
+  oraStr = String(oraStr || "00:00").trim();
+  let giorno, mese, anno;
+  let m = dataStr.match(/(\d{1,2})\s+([a-zà]+)\s+(\d{4})/);
+  if(m){
+    giorno = parseInt(m[1]);
+    mese = MESI_ITA[m[2]];
+    anno = parseInt(m[3]);
+  } else if(dataStr.includes('/')){
+    let p = dataStr.split('/');
+    giorno = parseInt(p[0]); mese = parseInt(p[1])-1; anno = parseInt(p[2]);
+  } else if(dataStr.includes('-')){
+    let p = dataStr.split('-');
+    if(p[0].length === 4){ anno=parseInt(p[0]); mese=parseInt(p[1])-1; giorno=parseInt(p[2]); }
+    else { giorno=parseInt(p[0]); mese=parseInt(p[1])-1; anno=parseInt(p[2]); }
+  } else {
+    return null;
+  }
+  if(mese===undefined || isNaN(giorno) || isNaN(anno)) return null;
+  let o = oraStr.match(/(\d{1,2})[:.](\d{2})/);
+  let ore = o ? parseInt(o[1]) : 0;
+  let minuti = o ? parseInt(o[2]) : 0;
+  return new Date(anno, mese, giorno, ore, minuti, 0);
+}
+
+function formatCountdown(ms){
+  if(ms < 0) ms = 0;
+  let tot = Math.floor(ms/1000);
+  let h = Math.floor(tot/3600);
+  let min = Math.floor((tot%3600)/60);
+  let sec = tot%60;
+  return String(h).padStart(2,'0')+":"+String(min).padStart(2,'0')+":"+String(sec).padStart(2,'0');
+}
+
+function parseCSV(text){
+  let righe = [];
+  let riga = [], campo = '', inVirgolette = false;
+  for(let i=0;i<text.length;i++){
+    let c = text[i];
+    if(c === '"'){ inVirgolette = !inVirgolette; }
+    else if(c === ',' && !inVirgolette){ riga.push(campo); campo=''; }
+    else if((c === '\n' || c === '\r') && !inVirgolette){
+      if(campo !== '' || riga.length>0){ riga.push(campo); righe.push(riga); riga=[]; campo=''; }
+      if(c === '\r' && text[i+1] === '\n') i++;
+    } else { campo += c; }
+  }
+  if(campo !== '' || riga.length>0){ riga.push(campo); righe.push(riga); }
+  return righe;
+}
+
+let programmi = [];
+let programmaCorrente = null;
+
+async function carica(){
+  try{
+    let res = await fetch(SHEET_CSV_URL);
+    let text = await res.text();
+    let righe = parseCSV(text);
+    programmi = [];
+    for(let i=1;i<righe.length;i++){
+      let r = righe[i];
+      if(!r[0] || !r[2] || !r[3]) continue;
+      let dataOra = parseDataOra(r[3], r[2]);
+      if(!dataOra) continue;
+      programmi.push({ titolo:r[0], descrizione:r[1]||'', ora:r[2], data:r[3], quando:dataOra });
+    }
+    programmi.sort((a,b)=>a.quando - b.quando);
+    mostraLista();
+  }catch(e){
+    document.getElementById('lista').innerHTML = "Non riesco a caricare il foglio. Controlla il link.";
+    programmi = [{ titolo:"SERA RADIO SAMAX IN DIRETTA LIVE PER VOI ORE 20:30 - DJ SAMAX", descrizione:"QUALITÀ", ora:"22:00", data:"18 novembre 2026", quando: parseDataOra("18 novembre 2026","22:00") }];
+  }
+}
+
+function mostraLista(){
+  let html = "";
+  programmi.forEach(p=>{
+    html += `<div class="prog-item"><b>${p.titolo}</b><span>📅 ${p.data} - 🕒 ${p.ora}</span><span>${p.descrizione}</span></div>`;
+  });
+  document.getElementById('lista').innerHTML = html || "Nessun programma";
+}
+
+function aggiorna(){
+  let ora = new Date();
+  document.getElementById('orologio').textContent = "Ora: " + ora.toLocaleTimeString('it-IT') + " - " + ora.toLocaleDateString('it-IT');
+  if(programmi.length === 0) return;
+  let prossimo = null;
+  let inOnda = null;
+  for(let p of programmi){
+    let diff = p.quando - ora;
+    if(diff <= 0 && diff > -2*60*60*1000){ inOnda = p; }
+    if(diff > 0 && !prossimo){ prossimo = p; }
+  }
+  let statoEl = document.getElementById('stato');
+  let titoloEl = document.getElementById('titolo');
+  let countEl = document.getElementById('countdown');
+  let labelEl = document.getElementById('count-label');
+  let detEl = document.getElementById('dettaglio');
+  if(inOnda){
+    statoEl.textContent = "● IN ONDA - LIVE";
+    statoEl.className = "badge online";
+    titoloEl.innerHTML = `<h2>🔴 ${inOnda.titolo}</h2><p>${inOnda.descrizione}</p>`;
+    countEl.textContent = "IN ONDA";
+    labelEl.textContent = "Stai ascoltando ora";
+    detEl.innerHTML = `<div class="ora">📅 ${inOnda.data} - 🕒 ${inOnda.ora}</div>`;
+    programmaCorrente = inOnda;
+  } else if(prossimo){
+    statoEl.textContent = "● OFFLINE - RADIO SPENTA";
+    statoEl.className = "badge offline";
+    titoloEl.innerHTML = `<h2>${prossimo.titolo}</h2><p>${prossimo.descrizione}</p>`;
+    countEl.textContent = formatCountdown(prossimo.quando - ora);
+    labelEl.textContent = "⏳ tra";
+    detEl.innerHTML = `<div class="ora">📅 ${prossimo.data} - 🕒 ${prossimo.ora}</div>`;
+    programmaCorrente = prossimo;
+  } else {
+    titoloEl.innerHTML = `<h2>Nessun programma in arrivo</h2>`;
+    countEl.textContent = "--:--:--";
+  }
+}
+
+carica();
+setInterval(aggiorna, 1000);
+setInterval(carica, 60000);
+</script>
 </body>
 </html>
