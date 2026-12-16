@@ -46,7 +46,7 @@
   <button id="playBtn" class="player-btn" onclick="togglePlay()">▶️</button>
   <div id="playerText" class="player-text">▶️ PREMI PLAY PER ASCOLTARE</div>
   <div class="player-sub">🔴 RADIO SAMAX - In Diretta</div>
-  <audio id="radioAudio" preload="none" playsinline></audio>
+  <audio id="radioAudio" preload="none" playsinline crossorigin="anonymous"></audio>
 </div>
 
 <div id="debugBox" class="debug">Stato player: pronto. Premi Play.</div>
@@ -85,28 +85,21 @@ function togglePlay(){
     logDebug("Connessione a " + STREAM_URL + "...");
     playerText.textContent = "⏳ CONNESSIONE...";
     playBtn.textContent = "⏳";
-    // Reset completo per iPhone / Android
     audioEl.pause();
-    audioEl.removeAttribute('src');
-    audioEl.load();
-    audioEl.src = STREAM_URL + "?t=" + Date.now();
+    audioEl.src = STREAM_URL;
     audioEl.volume = 1.0;
     audioEl.muted = false;
-
-    let playPromise = audioEl.play();
-    if(playPromise !== undefined){
-      playPromise.then(()=>{
-        inRiproduzione = true;
-        playBtn.textContent = "⏸️";
-        playerText.textContent = "🔴 STAI ASCOLTANDO RADIO SAMAX";
-        logDebug("IN RIPRODUZIONE ✅");
-      }).catch((e)=>{
-        inRiproduzione = false;
-        playBtn.textContent = "▶️";
-        playerText.textContent = "⚠️ PREMI ANCORA PLAY - Il telefono ha bloccato l'audio";
-        logDebug("Bloccato dal browser: " + e.message);
-      });
-    }
+    audioEl.play().then(()=>{
+      inRiproduzione = true;
+      playBtn.textContent = "⏸️";
+      playerText.textContent = "🔴 STAI ASCOLTANDO RADIO SAMAX";
+      logDebug("IN RIPRODUZIONE ✅");
+    }).catch((e)=>{
+      inRiproduzione = false;
+      playBtn.textContent = "▶️";
+      playerText.textContent = "⚠️ PREMI ANCORA PLAY - Il telefono ha bloccato l'audio";
+      logDebug("Bloccato dal browser: " + e.message);
+    });
   } else {
     audioEl.pause();
     audioEl.removeAttribute('src');
@@ -118,9 +111,8 @@ function togglePlay(){
   }
 }
 
-// Errori veri dello stream
 audioEl.addEventListener('error', ()=>{
-  logDebug("ERRORE STREAM - Mixxx non sta trasmettendo o link non raggiungibile");
+  logDebug("ERRORE STREAM - Mixxx non sta trasmettendo o Apache non gira lo stream");
   if(inRiproduzione){
     playerText.textContent = "⚠️ STREAM INTERROTTO - RIPROVA TRA 5 SECONDI";
     inRiproduzione = false;
@@ -131,7 +123,7 @@ audioEl.addEventListener('playing', ()=>{
   inRiproduzione = true;
   playBtn.textContent = "⏸️";
   playerText.textContent = "🔴 STAI ASCOLTANDO RADIO SAMAX";
-  logDebug("IN RIPRODUZIONE ✅ - Audio in arrivo da Mixxx");
+  logDebug("IN RIPRODUZIONE ✅ - Audio in arrivo da Mixxx via Apache HTTPS");
 });
 audioEl.addEventListener('waiting', ()=>{
   playerText.textContent = "⏳ CARICAMENTO...";
