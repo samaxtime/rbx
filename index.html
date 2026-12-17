@@ -33,6 +33,10 @@
   .player-text{margin-top:12px;font-weight:800;font-size:16px}
   .player-sub{color:#aaa;font-size:13px;margin-top:4px}
   .debug{max-width:520px;margin:10px auto;background:#111;border:1px solid #333;border-radius:10px;padding:10px;font-size:12px;color:#aaa;text-align:left;word-break:break-all}
+  .nowplaying{background:#111;border:1px solid #ff1e1e;border-radius:12px;max-width:520px;margin:10px auto;padding:14px}
+  .nowplaying b{color:#ffcc00;font-size:16px}
+  .nowplaying span{color:#ccc;font-size:13px;display:block;margin-top:4px}
+  .listeners{color:#00e676;font-weight:800;font-size:14px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -45,8 +49,14 @@
 <div class="player-card">
   <button id="playBtn" class="player-btn" onclick="togglePlay()">▶️</button>
   <div id="playerText" class="player-text">▶️ PREMI PLAY PER ASCOLTARE</div>
-  <div class="player-sub">🔴 RADIO SAMAX - In Diretta</div>
+  <div class="player-sub">🔴 RADIO SAMAX - In Diretta - 320 kbps</div>
   <audio id="radioAudio" preload="none" playsinline crossorigin="anonymous"></audio>
+</div>
+
+<div class="nowplaying">
+  <b id="npTitle">🎵 Caricamento brano...</b>
+  <span id="npSource">Sorgente: AzuraCast RSN</span>
+  <div id="npListeners" class="listeners">👥 Ascoltatori: --</div>
 </div>
 
 <div id="debugBox" class="debug">Stato player: pronto. Premi Play.</div>
@@ -68,7 +78,8 @@
 <div class="footer">© RADIO SAMAX - radiosamax.com<br><span id="orologio"></span></div>
 
 <script>
-const STREAM_URL = "https://radiosamax.duckdns.org/live";
+const STREAM_URL = "https://stream.radiostationsnetwork.com/listen/radio_samax/radio.mp3";
+const STATUS_URL = "https://stream.radiostationsnetwork.com/listen/radio_samax/status-json.xsl";
 
 let inRiproduzione = false;
 const audioEl = document.getElementById('radioAudio');
@@ -82,7 +93,7 @@ function logDebug(msg){
 
 function togglePlay(){
   if(!inRiproduzione){
-    logDebug("Connessione a " + STREAM_URL + "...");
+    logDebug("Connessione a RSN...");
     playerText.textContent = "⏳ CONNESSIONE...";
     playBtn.textContent = "⏳";
     audioEl.pause();
@@ -93,7 +104,7 @@ function togglePlay(){
       inRiproduzione = true;
       playBtn.textContent = "⏸️";
       playerText.textContent = "🔴 STAI ASCOLTANDO RADIO SAMAX";
-      logDebug("IN RIPRODUZIONE ✅");
+      logDebug("IN RIPRODUZIONE ✅ via RSN");
     }).catch((e)=>{
       inRiproduzione = false;
       playBtn.textContent = "▶️";
@@ -112,7 +123,7 @@ function togglePlay(){
 }
 
 audioEl.addEventListener('error', ()=>{
-  logDebug("ERRORE STREAM - Mixxx non sta trasmettendo o Apache non gira lo stream");
+  logDebug("ERRORE STREAM - La radio è in pausa, riprova");
   if(inRiproduzione){
     playerText.textContent = "⚠️ STREAM INTERROTTO - RIPROVA TRA 5 SECONDI";
     inRiproduzione = false;
@@ -123,25 +134,39 @@ audioEl.addEventListener('playing', ()=>{
   inRiproduzione = true;
   playBtn.textContent = "⏸️";
   playerText.textContent = "🔴 STAI ASCOLTANDO RADIO SAMAX";
-  logDebug("IN RIPRODUZIONE ✅ - Audio in arrivo da Mixxx via Apache HTTPS");
+  logDebug("IN RIPRODUZIONE ✅ - Audio in arrivo da RSN");
 });
 audioEl.addEventListener('waiting', ()=>{
   playerText.textContent = "⏳ CARICAMENTO...";
   logDebug("Caricamento buffer...");
 });
-audioEl.addEventListener('stalled', ()=>{
-  logDebug("Connessione lenta / in stallo - controlla WiFi");
-});
+
+async function aggiornaNowPlaying(){
+  try{
+    let res = await fetch(STATUS_URL + "?t=" + Date.now());
+    let data = await res.json();
+    let s = data.icestats && data.icestats.source;
+    if(Array.isArray(s)) s = s[0];
+    if(s){
+      let titolo = s.title || s.server_name || "Radio Samax";
+      document.getElementById('npTitle').textContent = "🎵 " + titolo;
+      document.getElementById('npSource').textContent = "Sorgente: " + (s.server_name || "RSN AzuraCast") + " • " + (s.bitrate || "320") + " kbps";
+      document.getElementById('npListeners').textContent = "👥 Ascoltatori ora: " + (s.listeners ?? "--") + " / 10.000";
+      let statoEl = document.getElementById('stato');
+      if(titolo && titolo !== "Radio Samax"){
+        statoEl.textContent = "● IN ONDA - LIVE";
+        statoEl.className = "badge online";
+      }
+    }
+  }catch(e){
+    document.getElementById('npTitle').textContent = "🎵 Radio Samax - Musica non-stop";
+  }
+}
+aggiornaNowPlaying();
+setInterval(aggiornaNowPlaying, 15000);
 
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1ctJ-v_F97KUQj0ZKeawqdMzsSqdfd31y3zh-t1qIQsM/export?format=csv";
-
-const MESI_ITA = {
-  'gennaio':0,'febbraio':1,'marzo':2,'aprile':3,
-  'maggio':4,'giugno':5,'luglio':6,'agosto':7,
-  'settembre':8,'ottobre':9,'novembre':10,'dicembre':11,
-  'gen':0,'feb':1,'mar':2,'apr':3,'mag':4,'giu':5,'lug':6,'ago':7,'set':8,'ott':9,'nov':10,'dic':11
-};
-
+const MESI_ITA = {'gennaio':0,'febbraio':1,'marzo':2,'aprile':3,'maggio':4,'giugno':5,'luglio':6,'agosto':7,'settembre':8,'ottobre':9,'novembre':10,'dicembre':11,'gen':0,'feb':1,'mar':2,'apr':3,'mag':4,'giu':5,'lug':6,'ago':7,'set':8,'ott':9,'nov':10,'dic':11};
 function parseDataOra(dataStr, oraStr){
   if(!dataStr) return null;
   dataStr = String(dataStr).trim().toLowerCase();
@@ -158,7 +183,6 @@ function parseDataOra(dataStr, oraStr){
   let minuti = o ? parseInt(o[2]) : 0;
   return new Date(anno, mese, giorno, ore, minuti, 0);
 }
-
 function formatCountdown(ms){
   if(ms < 0) ms = 0;
   let tot = Math.floor(ms/1000);
@@ -167,10 +191,8 @@ function formatCountdown(ms){
   let sec = tot%60;
   return String(h).padStart(2,'0')+":"+String(min).padStart(2,'0')+":"+String(sec).padStart(2,'0');
 }
-
 function parseCSV(text){
-  let righe = [];
-  let riga = [], campo = '', inVirgolette = false;
+  let righe = []; let riga = [], campo = '', inVirgolette = false;
   for(let i=0;i<text.length;i++){
     let c = text[i];
     if(c === '"'){ inVirgolette = !inVirgolette; }
@@ -183,7 +205,6 @@ function parseCSV(text){
   if(campo !== '' || riga.length>0){ riga.push(campo); righe.push(riga); }
   return righe;
 }
-
 let programmi = [];
 async function carica(){
   try{
@@ -205,7 +226,6 @@ async function carica(){
     programmi = [{ titolo:"SERA RADIO SAMAX IN DIRETTA LIVE PER VOI ORE 20:30 - DJ SAMAX", descrizione:"QUALITÀ", ora:"22:00", data:"18 novembre 2026", quando: parseDataOra("18 novembre 2026","22:00") }];
   }
 }
-
 function mostraLista(){
   let html = "";
   programmi.forEach(p=>{
@@ -213,33 +233,26 @@ function mostraLista(){
   });
   document.getElementById('lista').innerHTML = html || "Nessun programma";
 }
-
 function aggiorna(){
   let ora = new Date();
   document.getElementById('orologio').textContent = "Ora: " + ora.toLocaleTimeString('it-IT') + " - " + ora.toLocaleDateString('it-IT');
   if(programmi.length === 0) return;
-  let prossimo = null;
-  let inOnda = null;
+  let prossimo = null; let inOnda = null;
   for(let p of programmi){
     let diff = p.quando - ora;
     if(diff <= 0 && diff > -2*60*60*1000){ inOnda = p; }
     if(diff > 0 && !prossimo){ prossimo = p; }
   }
-  let statoEl = document.getElementById('stato');
   let titoloEl = document.getElementById('titolo');
   let countEl = document.getElementById('countdown');
   let labelEl = document.getElementById('count-label');
   let detEl = document.getElementById('dettaglio');
   if(inOnda){
-    statoEl.textContent = "● IN ONDA - LIVE";
-    statoEl.className = "badge online";
     titoloEl.innerHTML = `<h2>🔴 ${inOnda.titolo}</h2><p>${inOnda.descrizione}</p>`;
     countEl.textContent = "IN ONDA";
     labelEl.textContent = "Stai ascoltando ora";
     detEl.innerHTML = `<div class="ora">📅 ${inOnda.data} - 🕒 ${inOnda.ora}</div>`;
   } else if(prossimo){
-    statoEl.textContent = "● OFFLINE - RADIO SPENTA";
-    statoEl.className = "badge offline";
     titoloEl.innerHTML = `<h2>${prossimo.titolo}</h2><p>${prossimo.descrizione}</p>`;
     countEl.textContent = formatCountdown(prossimo.quando - ora);
     labelEl.textContent = "⏳ tra";
@@ -249,7 +262,6 @@ function aggiorna(){
     countEl.textContent = "--:--:--";
   }
 }
-
 carica();
 setInterval(aggiorna, 1000);
 setInterval(carica, 60000);
