@@ -14,6 +14,7 @@
   .badge{display:inline-block;margin:18px auto;padding:9px 20px;border-radius:20px;font-weight:800;font-size:14px}
   .offline{background:#333;color:#ff5555}
   .online{background:#00c853;color:#fff;box-shadow:0 0 15px #00c853}
+  .attesa{background:#ffcc00;color:#000;box-shadow:0 0 15px rgba(255,204,0,.6)}
   .prog{max-width:520px;margin:20px auto;text-align:left}
   .prog h3{margin-bottom:10px;font-size:18px}
   .prog-item{background:#141414;border:1px solid #222;border-radius:12px;padding:12px 14px;margin-bottom:10px}
@@ -24,14 +25,12 @@
   .player-btn{background:#ff1e1e;color:#fff;border:none;width:110px;height:110px;border-radius:50%;font-size:42px;cursor:pointer;box-shadow:0 0 25px #ff1e1e, 0 0 50px rgba(255,30,30,.6)}
   .player-btn:active{transform:scale(0.95)}
   .player-text{margin-top:14px;font-weight:800;font-size:16px}
-
-  /* COUNTDOWN SOTTO IL PLAY - FISSO, SENZA LAMPEGGIO */
   .countdown-box{margin-top:18px;background:#000;border:2px solid #ffcc00;border-radius:14px;padding:12px 10px}
   .countdown{font-size:38px;font-weight:900;color:#ffcc00;letter-spacing:2px;text-shadow:0 0 15px rgba(255,204,0,.6)}
-  .countdown.in-onda{color:#00e676;border-color:#00e676;text-shadow:0 0 15px rgba(0,230,118,.6)}
+  .countdown.in-onda{color:#00e676;text-shadow:0 0 15px rgba(0,230,118,.6)}
+  .countdown.attesa{color:#ffcc00}
   .count-label{color:#aaa;font-size:13px;margin-top:2px}
   .count-titolo{font-size:14px;font-weight:800;color:#fff;margin-bottom:4px}
-
   .debug{max-width:520px;margin:10px auto;background:#111;border:1px solid #333;border-radius:10px;padding:10px;font-size:12px;color:#aaa;text-align:left;word-break:break-all}
   .nowplaying{background:#111;border:1px solid #444;border-radius:14px;max-width:520px;margin:12px auto;padding:16px;box-shadow:0 5px 20px rgba(0,0,0,.4)}
   .nowplaying b{color:#fff;font-size:18px}
@@ -44,26 +43,24 @@
 <div class="logo">RADIO <span>SAMAX</span></div>
 <div class="sottotitolo">🎧 La tua radio - Musica, Dirette e Tanto Altro</div>
 
-<div id="stato" class="badge offline">● OFFLINE - RADIO SPENTA</div>
+<div id="stato" class="badge attesa">● IN ATTESA DELLA DIRETTA</div>
 
 <div class="player-card">
   <button id="playBtn" class="player-btn" onclick="togglePlay()">▶️</button>
   <div id="playerText" class="player-text">▶️ PREMI PLAY PER ASCOLTARE</div>
-
-  <!-- COUNTDOWN SOTTO IL PLAY - FISSO -->
   <div class="countdown-box">
     <div id="count-titolo" class="count-titolo"></div>
     <div id="countdown" class="countdown">--:--:--</div>
     <div id="count-label" class="count-label">⏳ tra</div>
-    <div id="dettaglio" class="ora" style="font-size:13px;color:#ffcc00;margin-top:8px;font-weight:700"></div>
+    <div id="dettaglio" style="font-size:13px;color:#ffcc00;margin-top:8px;font-weight:700"></div>
   </div>
-
   <audio id="radioAudio" preload="none" playsinline crossorigin="anonymous"></audio>
 </div>
 
 <div class="nowplaying">
   <b id="npTitle">🎵 Caricamento brano...</b>
   <span id="npSource">Sorgente: AzuraCast RSN</span>
+  <span id="npLive" style="color:#ffcc00;font-weight:800">🎧 Sorgente: In attesa...</span>
   <div id="npListeners" class="listeners">👥 Ascoltatori: --</div>
 </div>
 
@@ -80,63 +77,50 @@
 const STREAM_URL = "https://stream.radiostationsnetwork.com/listen/radio_samax/radio.mp3";
 const STATUS_URL = "https://stream.radiostationsnetwork.com/listen/radio_samax/status-json.xsl";
 
+// ✅ QUESTA È LA CHIAVE: true solo se suona Mixxx, false se è il DJ del pannello
+let isLiveMixxx = false;
+let ultimoTitoloStream = "";
+
 let inRiproduzione = false;
 const audioEl = document.getElementById('radioAudio');
 const playBtn = document.getElementById('playBtn');
 const playerText = document.getElementById('playerText');
 const debugBox = document.getElementById('debugBox');
 
-function logDebug(msg){
-  debugBox.textContent = "Stato player: " + msg + " | " + new Date().toLocaleTimeString('it-IT');
-}
+function logDebug(msg){ debugBox.textContent = "Stato player: " + msg + " | " + new Date().toLocaleTimeString('it-IT'); }
+
 function togglePlay(){
   if(!inRiproduzione){
     logDebug("Connessione a RSN...");
-    playerText.textContent = "⏳ CONNESSIONE...";
-    playBtn.textContent = "⏳";
-    audioEl.pause();
-    audioEl.src = STREAM_URL;
-    audioEl.volume = 1.0;
-    audioEl.muted = false;
-    audioEl.play().then(()=>{
-      inRiproduzione = true;
-      playBtn.textContent = "⏸️";
-      playerText.textContent = "🔴 STAI ASCOLTANDO RADIO SAMAX";
-      logDebug("IN RIPRODUZIONE ✅ via RSN");
-    }).catch((e)=>{
-      inRiproduzione = false;
-      playBtn.textContent = "▶️";
-      playerText.textContent = "⚠️ PREMI ANCORA PLAY - Il telefono ha bloccato l'audio";
-      logDebug("Bloccato dal browser: " + e.message);
-    });
+    playerText.textContent = "⏳ CONNESSIONE..."; playBtn.textContent = "⏳";
+    audioEl.pause(); audioEl.src = STREAM_URL; audioEl.volume = 1.0; audioEl.muted = false;
+    audioEl.play().then(()=>{ inRiproduzione=true; playBtn.textContent="⏸️"; playerText.textContent="🔴 STAI ASCOLTANDO RADIO SAMAX"; logDebug("IN RIPRODUZIONE ✅ via RSN"); })
+    .catch((e)=>{ inRiproduzione=false; playBtn.textContent="▶️"; playerText.textContent="⚠️ PREMI ANCORA PLAY"; logDebug("Bloccato: "+e.message); });
   } else {
-    audioEl.pause();
-    audioEl.removeAttribute('src');
-    audioEl.load();
-    inRiproduzione = false;
-    playBtn.textContent = "▶️";
-    playerText.textContent = "▶️ PREMI PLAY PER ASCOLTARE";
-    logDebug("Pausa - premi Play per ripartire");
+    audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load();
+    inRiproduzione=false; playBtn.textContent="▶️"; playerText.textContent="▶️ PREMI PLAY PER ASCOLTARE"; logDebug("Pausa");
   }
 }
-audioEl.addEventListener('error', ()=>{
-  logDebug("ERRORE STREAM - La radio è in pausa, riprova");
-  if(inRiproduzione){
-    playerText.textContent = "⚠️ STREAM INTERROTTO - RIPROVA TRA 5 SECONDI";
-    inRiproduzione = false;
-    playBtn.textContent = "▶️";
-  }
-});
-audioEl.addEventListener('playing', ()=>{
-  inRiproduzione = true;
-  playBtn.textContent = "⏸️";
-  playerText.textContent = "🔴 STAI ASCOLTANDO RADIO SAMAX";
-  logDebug("IN RIPRODUZIONE ✅ - Audio in arrivo da RSN");
-});
-audioEl.addEventListener('waiting', ()=>{
-  playerText.textContent = "⏳ CARICAMENTO...";
-  logDebug("Caricamento buffer...");
-});
+audioEl.addEventListener('error', ()=>{ logDebug("ERRORE STREAM"); if(inRiproduzione){ playerText.textContent="⚠️ STREAM INTERROTTO"; inRiproduzione=false; playBtn.textContent="▶️"; }});
+audioEl.addEventListener('playing', ()=>{ inRiproduzione=true; playBtn.textContent="⏸️"; playerText.textContent="🔴 STAI ASCOLTANDO RADIO SAMAX"; logDebug("IN RIPRODUZIONE ✅"); });
+audioEl.addEventListener('waiting', ()=>{ playerText.textContent="⏳ CARICAMENTO..."; logDebug("Caricamento buffer..."); });
+
+// ✅ RICONOSCE SE È MIXXX O DJ DEL PANNELLO
+function controllaSeMixxx(titolo, serverName, source){
+  let t = (titolo||"").toLowerCase();
+  let s = (serverName||"").toLowerCase();
+  // AzuraCast: quando sei in diretta con Mixxx, il server_name / title cambia
+  // Aggiungi qui le parole che usa il tuo Mixxx
+  if(source && source.is_live === true) return true;
+  if(t.includes("dj samax") || t.includes("samax") && t.includes("live")) return true;
+  if(t.includes("mixxx") || t.includes("in diretta") || t.includes("live") || t.includes("dj ")) return true;
+  if(s.includes("live") || s.includes("dj") || s.includes("mixxx")) return true;
+  // Se il titolo è uguale a "Radio Samax" o è una playlist AutoDJ, NON è Mixxx
+  if(t === "radio samax" || t === "" || t.includes("autodj") || t.includes("playlist")) return false;
+  // Se non riconosce, controlla: se il titolo cambia spesso è AutoDJ, se è fisso con il tuo nome è Mixxx
+  // Di default: se c'è un titolo canzone normale, è il pannello in attesa
+  return false;
+}
 
 async function aggiornaNowPlaying(){
   try{
@@ -146,17 +130,31 @@ async function aggiornaNowPlaying(){
     if(Array.isArray(s)) s = s[0];
     if(s){
       let titolo = s.title || s.server_name || "Radio Samax";
+      ultimoTitoloStream = titolo;
+      // ✅ DECIDE SE È MIXXX
+      isLiveMixxx = controllaSeMixxx(titolo, s.server_name, s);
+
       document.getElementById('npTitle').textContent = "🎵 " + titolo;
       document.getElementById('npSource').textContent = "Sorgente: " + (s.server_name || "RSN AzuraCast") + " • " + (s.bitrate || "320") + " kbps";
       document.getElementById('npListeners').textContent = "👥 Ascoltatori ora: " + (s.listeners ?? "--") + " / 10.000";
+
       let statoEl = document.getElementById('stato');
-      if(titolo && titolo !== "Radio Samax"){
+      let liveEl = document.getElementById('npLive');
+      if(isLiveMixxx){
         statoEl.textContent = "● IN ONDA - LIVE";
         statoEl.className = "badge online";
+        liveEl.textContent = "🎙️ Sorgente: MIXXX - DJ IN DIRETTA";
+        liveEl.style.color = "#00e676";
+      } else {
+        statoEl.textContent = "● IN ATTESA DELLA DIRETTA";
+        statoEl.className = "badge attesa";
+        liveEl.textContent = "🎧 Sorgente: DJ Pannello - In attesa della diretta";
+        liveEl.style.color = "#ffcc00";
       }
     }
   }catch(e){
     document.getElementById('npTitle').textContent = "🎵 Radio Samax - Musica non-stop";
+    isLiveMixxx = false;
   }
 }
 aggiornaNowPlaying();
@@ -192,10 +190,7 @@ function parseCSV(text){
   let righe = []; let riga = [], campo = '', inVirgolette = false;
   for(let i=0;i<text.length;i++){
     let c = text[i];
-    if(c === '"'){
-      if(inVirgolette && text[i+1] === '"'){ campo += '"'; i++; }
-      else inVirgolette = !inVirgolette;
-    }
+    if(c === '"'){ if(inVirgolette && text[i+1] === '"'){ campo += '"'; i++; } else inVirgolette = !inVirgolette; }
     else if(c === ',' && !inVirgolette){ riga.push(campo); campo=''; }
     else if((c === '\n' || c === '\r') && !inVirgolette){
       if(campo !== '' || riga.length>0){ riga.push(campo); righe.push(riga); riga=[]; campo=''; }
@@ -230,37 +225,42 @@ async function carica(){
       programmi.sort((a,b)=>a.quando - b.quando);
       mostraLista();
     }
-  }catch(e){
-    if(programmiBackup.length > 0) programmi = programmiBackup;
-  }
+  }catch(e){ if(programmiBackup.length > 0) programmi = programmiBackup; }
 }
 function mostraLista(){
   let html = "";
-  programmi.forEach(p=>{
-    html += `<div class="prog-item"><b>${p.titolo}</b><span>📅 ${p.data} - 🕒 ${p.ora}</span><span>${p.descrizione}</span></div>`;
-  });
+  programmi.forEach(p=>{ html += `<div class="prog-item"><b>${p.titolo}</b><span>📅 ${p.data} - 🕒 ${p.ora}</span><span>${p.descrizione}</span></div>`; });
   document.getElementById('lista').innerHTML = html || "";
 }
 function aggiorna(){
   let ora = new Date();
   document.getElementById('orologio').textContent = "Ora: " + ora.toLocaleTimeString('it-IT') + " - " + ora.toLocaleDateString('it-IT');
   if(programmi.length === 0) return;
-  let prossimo = null; let inOnda = null;
+  let prossimo = null; let inOndaOrario = null;
   for(let p of programmi){
     let diff = p.quando - ora;
-    if(diff <= 0 && diff > -4*60*60*1000){ inOnda = p; }
+    if(diff <= 0 && diff > -4*60*60*1000){ inOndaOrario = p; }
     if(diff > 0 && !prossimo){ prossimo = p; }
   }
   let titoloEl = document.getElementById('count-titolo');
   let countEl = document.getElementById('countdown');
   let labelEl = document.getElementById('count-label');
   let detEl = document.getElementById('dettaglio');
-  if(inOnda){
-    titoloEl.textContent = "🔴 " + inOnda.titolo;
+
+  // ✅ LOGICA NUOVA:
+  // Se è arrivato l'orario MA Mixxx non sta suonando -> IN ATTESA, non IN ONDA
+  if(inOndaOrario && isLiveMixxx){
+    titoloEl.textContent = "🔴 " + inOndaOrario.titolo;
     countEl.textContent = "IN ONDA";
     countEl.className = "countdown in-onda";
-    labelEl.textContent = "Stai ascoltando ora";
-    detEl.innerHTML = `📅 ${inOnda.data} - 🕒 ${inOnda.ora} • ${inOnda.descrizione}`;
+    labelEl.textContent = "Stai ascoltando ora - Mixxx in diretta";
+    detEl.innerHTML = `📅 ${inOndaOrario.data} - 🕒 ${inOndaOrario.ora} • ${inOndaOrario.descrizione}`;
+  } else if(inOndaOrario && !isLiveMixxx){
+    titoloEl.textContent = "🟡 " + inOndaOrario.titolo;
+    countEl.textContent = "IN ATTESA";
+    countEl.className = "countdown attesa";
+    labelEl.textContent = "Orario arrivato - DJ pannello in attesa di Mixxx";
+    detEl.innerHTML = `📅 ${inOndaOrario.data} - 🕒 ${inOndaOrario.ora} • In attesa che il DJ entri in diretta`;
   } else if(prossimo){
     titoloEl.textContent = prossimo.titolo;
     countEl.textContent = formatCountdown(prossimo.quando - ora);
@@ -268,7 +268,6 @@ function aggiorna(){
     labelEl.textContent = "⏳ tra";
     detEl.innerHTML = `📅 ${prossimo.data} - 🕒 ${prossimo.ora} • ${prossimo.descrizione}`;
   } else {
-    // Nessun programma: lascio vuoto, senza scritta
     titoloEl.textContent = "";
     countEl.textContent = "--:--:--";
     countEl.className = "countdown";
@@ -278,7 +277,6 @@ function aggiorna(){
 }
 carica();
 setInterval(aggiorna, 1000);
-// AGGIORNAMENTO FOGLIO EXCEL OGNI 2 SECONDI
 setInterval(carica, 2000);
 </script>
 </body>
