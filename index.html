@@ -19,29 +19,23 @@
   .online{background:#00c853;color:#fff;animation:blink 1s infinite;box-shadow:0 0 18px #00c853}
   @keyframes blink{50%{opacity:.6}}
 
-  /* PLAYER MODELLO 1 NERO E ORO */
-  .player-card{background:linear-gradient(180deg,#221a00,#111);border:2px solid #FFD700;border-radius:24px;max-width:520px;margin:14px auto;padding:26px;text-align:center;box-shadow:0 0 35px rgba(255,215,0,.35);position:relative;overflow:hidden}
-  .cover{width:180px;height:180px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle,#FFD700 0%,#8a6d00 60%,#111 100%);display:flex;justify-content:center;align-items:center;font-size:70px;border:4px solid #FFD700;box-shadow:0 0 25px rgba(255,215,0,.6)}
-  .cover.playing{animation:spin 4s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .player-btn{background:#FFD700;color:#000;border:none;width:92px;height:92px;border-radius:50%;font-size:38px;cursor:pointer;box-shadow:0 0 25px #FFD700;font-weight:900}
+  /* PLAYER MODELLO 1 - SOLO PLAY */
+  .player-card{background:linear-gradient(180deg,#221a00,#111);border:2px solid #FFD700;border-radius:24px;max-width:520px;margin:14px auto;padding:32px 26px;text-align:center;box-shadow:0 0 35px rgba(255,215,0,.35)}
+  .player-btn{background:#FFD700;color:#000;border:none;width:120px;height:120px;border-radius:50%;font-size:48px;cursor:pointer;box-shadow:0 0 30px #FFD700;font-weight:900}
   .player-btn:active{transform:scale(.95)}
-  .player-text{margin-top:14px;font-weight:900;font-size:16px;color:#FFD700}
+  .player-text{margin-top:16px;font-weight:900;font-size:17px;color:#FFD700}
   .player-sub{color:#aaa;font-size:12px;margin-top:4px}
-  .bars{display:flex;justify-content:center;gap:5px;height:28px;align-items:end;margin:14px 0 6px}
+  .bars{display:flex;justify-content:center;gap:5px;height:28px;align-items:end;margin:16px 0 6px}
   .bars i{display:block;width:6px;background:#FFD700;border-radius:4px;height:8px}
   .bars.playing i{animation:jump .6s infinite alternate}
   .bars.playing i:nth-child(2){animation-delay:.1s}.bars.playing i:nth-child(3){animation-delay:.2s}.bars.playing i:nth-child(4){animation-delay:.1s}.bars.playing i:nth-child(5){animation-delay:.3s}
   @keyframes jump{from{height:8px}to{height:26px}}
-  .volume{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:14px}
-  .volume input{width:70%;accent-color:#FFD700}
 
   .nowplaying{background:#111;border:1px solid #FFD700;border-radius:16px;max-width:520px;margin:12px auto;padding:16px;box-shadow:0 5px 20px rgba(0,0,0,.5);text-align:left}
   .nowplaying b{color:#FFD700;font-size:18px}
   .nowplaying span{color:#ccc;font-size:13px;display:block;margin-top:4px}
   .listeners{color:#00e676;font-weight:900;font-size:14px;margin-top:8px}
   .debug{max-width:520px;margin:10px auto;background:#111;border:1px solid #333;border-radius:10px;padding:10px;font-size:12px;color:#aaa;text-align:left;word-break:break-all}
-
   .card{background:#161616;border:1px solid #333;border-radius:16px;max-width:520px;margin:14px auto;padding:20px;text-align:left}
   .card h2{font-size:20px;margin-bottom:6px;color:#FFD700}
   .card p{color:#bbb;font-size:14px;line-height:1.5}
@@ -62,7 +56,6 @@
 <div class="logo">RADIO <span>SAMAX</span></div>
 <div class="sottotitolo">👑 SALSA LOCO • MUSICA • DIRETTE</div>
 
-<!-- CONTATORI IN ALTO -->
 <div class="top-stats">
   <div class="stat">👥 ASCOLTATORI ORA<b id="statListeners">--</b></div>
   <div class="stat">👀 VISITATORI OGGI<b id="visitatoriOggi">--</b></div>
@@ -71,18 +64,15 @@
 
 <div id="stato" class="badge offline">● OFFLINE - RADIO SPENTA</div>
 
-<!-- PLAYER MODELLO 1 -->
+<!-- PLAYER - SOLO PLAY -->
 <div class="player-card">
-  <div class="cover" id="cover">💃</div>
   <div class="bars" id="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <button id="playBtn" class="player-btn" onclick="togglePlay()">▶️</button>
   <div id="playerText" class="player-text">▶️ PREMI PLAY PER ASCOLTARE</div>
   <div class="player-sub">🔴 RADIO SAMAX - In Diretta - 320 kbps • HD</div>
-  <div class="volume"><span>🔈</span><input type="range" id="vol" min="0" max="100" value="80" oninput="setVolume(this.value)"><span>🔊</span></div>
   <audio id="radioAudio" preload="none" playsinline crossorigin="anonymous"></audio>
 </div>
 
-<!-- BRANO IN ESECUZIONE + ASCOLTATORI -->
 <div class="nowplaying">
   <b id="npTitle">🎵 Caricamento brano...</b>
   <span id="npSource">Sorgente: AzuraCast RSN</span>
@@ -93,7 +83,6 @@
 
 <div id="debugBox" class="debug">Stato player: pronto. Premi Play.</div>
 
-<!-- COUNTDOWN PROGRAMMA -->
 <div class="card">
   <div id="titolo">Caricamento programma...</div>
   <div id="countdown" class="countdown">--:--:--</div>
@@ -120,30 +109,26 @@ const audioEl = document.getElementById('radioAudio');
 const playBtn = document.getElementById('playBtn');
 const playerText = document.getElementById('playerText');
 const debugBox = document.getElementById('debugBox');
-const cover = document.getElementById('cover');
 const bars = document.getElementById('bars');
 
 function logDebug(msg){ debugBox.textContent = "Stato player: " + msg + " | " + new Date().toLocaleTimeString('it-IT'); }
-function setVolume(v){ audioEl.volume = v/100; document.getElementById('vol').value=v; }
 
 function togglePlay(){
   if(!inRiproduzione){
     logDebug("Connessione a RSN...");
     playerText.textContent = "⏳ CONNESSIONE..."; playBtn.textContent = "⏳";
-    audioEl.pause(); audioEl.src = STREAM_URL; audioEl.volume = document.getElementById('vol').value/100; audioEl.muted=false;
-    audioEl.play().then(()=>{ inRiproduzione=true; playBtn.textContent="⏸️"; playerText.textContent="🔴 STAI ASCOLTANDO RADIO SAMAX"; cover.classList.add('playing'); bars.classList.add('playing'); logDebug("IN RIPRODUZIONE ✅ via RSN"); })
+    audioEl.pause(); audioEl.src = STREAM_URL; audioEl.volume = 1.0; audioEl.muted=false;
+    audioEl.play().then(()=>{ inRiproduzione=true; playBtn.textContent="⏸️"; playerText.textContent="🔴 STAI ASCOLTANDO RADIO SAMAX"; bars.classList.add('playing'); logDebug("IN RIPRODUZIONE ✅ via RSN"); })
     .catch((e)=>{ inRiproduzione=false; playBtn.textContent="▶️"; playerText.textContent="⚠️ PREMI ANCORA PLAY"; logDebug("Bloccato: "+e.message); });
   } else {
     audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load();
-    inRiproduzione=false; playBtn.textContent="▶️"; playerText.textContent="▶️ PREMI PLAY PER ASCOLTARE"; cover.classList.remove('playing'); bars.classList.remove('playing'); logDebug("Pausa");
+    inRiproduzione=false; playBtn.textContent="▶️"; playerText.textContent="▶️ PREMI PLAY PER ASCOLTARE"; bars.classList.remove('playing'); logDebug("Pausa");
   }
 }
-audioEl.addEventListener('error',()=>{ logDebug("ERRORE STREAM - riprova"); if(inRiproduzione){ playerText.textContent="⚠️ STREAM INTERROTTO"; inRiproduzione=false; playBtn.textContent="▶️"; cover.classList.remove('playing'); bars.classList.remove('playing'); }});
-audioEl.addEventListener('playing',()=>{ inRiproduzione=true; playBtn.textContent="⏸️"; playerText.textContent="🔴 STAI ASCOLTANDO RADIO SAMAX"; cover.classList.add('playing'); bars.classList.add('playing'); logDebug("IN RIPRODUZIONE ✅"); });
+audioEl.addEventListener('error',()=>{ logDebug("ERRORE STREAM - riprova"); if(inRiproduzione){ playerText.textContent="⚠️ STREAM INTERROTTO"; inRiproduzione=false; playBtn.textContent="▶️"; bars.classList.remove('playing'); }});
+audioEl.addEventListener('playing',()=>{ inRiproduzione=true; playBtn.textContent="⏸️"; playerText.textContent="🔴 STAI ASCOLTANDO RADIO SAMAX"; bars.classList.add('playing'); logDebug("IN RIPRODUZIONE ✅"); });
 audioEl.addEventListener('waiting',()=>{ playerText.textContent="⏳ CARICAMENTO..."; logDebug("Caricamento buffer..."); });
-audioEl.volume=0.8;
 
-// --- CONTATORI VISITATORI ---
 function aggiornaVisitatori(){
   let oggi = new Date().toLocaleDateString('it-IT');
   let lastDay = localStorage.getItem('samax_day');
@@ -154,11 +139,9 @@ function aggiornaVisitatori(){
   document.getElementById('visitatoriOggi').textContent = oggiCount;
   document.getElementById('visitatoriTotali').textContent = tot.toLocaleString('it-IT');
   document.getElementById('pageViews').textContent = pageViews;
-  // Per contatore reale globale, collega CountAPI / Google Analytics qui
 }
 aggiornaVisitatori();
 
-// --- NOW PLAYING + ASCOLTATORI ---
 async function aggiornaNowPlaying(){
   try{
     let res = await fetch(STATUS_URL + "?t=" + Date.now());
@@ -166,12 +149,11 @@ async function aggiornaNowPlaying(){
     let s = data.icestats && data.icestats.source; if(Array.isArray(s)) s=s[0];
     if(s){
       let titoloCompleto = s.title || s.server_name || "Radio Samax";
-      // Separa Artista - Titolo se c'è il trattino
       let artista="Radio Samax", titolo=titoloCompleto;
       if(titoloCompleto.includes(" - ")){ let p=titoloCompleto.split(" - "); artista=p[0]; titolo=p.slice(1).join(" - "); }
       document.getElementById('npTitle').textContent = "🎵 " + titolo;
       document.getElementById('npArtist').textContent = "🎤 Artista: " + artista;
-      document.getElementById('npSource').textContent = "Sorgente: " + (s.server_name || "RSN AzuraCast") + " • " + (s.bitrate || "320") + " kbps • " + (s.server_type||"MP3");
+      document.getElementById('npSource').textContent = "Sorgente: " + (s.server_name || "RSN AzuraCast") + " • " + (s.bitrate || "320") + " kbps";
       document.getElementById('npListeners').textContent = "👥 Ascoltatori ora: " + (s.listeners ?? "--") + " / 10.000";
       document.getElementById('statListeners').textContent = (s.listeners ?? "--") + " / 10.000";
       let statoEl=document.getElementById('stato');
@@ -181,7 +163,6 @@ async function aggiornaNowPlaying(){
 }
 aggiornaNowPlaying(); setInterval(aggiornaNowPlaying, 10000);
 
-// --- PROGRAMMI DA GOOGLE SHEET + COUNTDOWN ---
 const MESI_ITA = {'gennaio':0,'febbraio':1,'marzo':2,'aprile':3,'maggio':4,'giugno':5,'luglio':6,'agosto':7,'settembre':8,'ottobre':9,'novembre':10,'dicembre':11,'gen':0,'feb':1,'mar':2,'apr':3,'mag':4,'giu':5,'lug':6,'ago':7,'set':8,'ott':9,'nov':10,'dic':11};
 function parseDataOra(dataStr, oraStr){
   if(!dataStr) return null; dataStr=String(dataStr).trim().toLowerCase(); oraStr=String(oraStr||"00:00").trim();
@@ -199,7 +180,7 @@ let programmi=[];
 async function carica(){
   try{
     let res=await fetch(SHEET_CSV_URL); let text=await res.text(); let righe=parseCSV(text); programmi=[];
-    for(let i=1;i<righe.length;i++){ let r=righe[i]; if(!r[0]||!r[2]||!r[3]) continue; let dataOra=parseDataOra(r[3],r[2]); if(!dataOra) continue; programmi.push({titolo:r[0],descrizione:r[1]||'',ora:r[2],data:r[3],quando:dataOra}); }
+    for(let i=1;i<righe.length;i++){ let r=righe[i]; if(!r[0]||!r[2]||!r[3]) continue; let dataOra=parseDataOra(r[3],r[2]); if(!dataOra) continue; programmi.push({titolo:r[0],descrizione:r[1]||'',ora:r[2],data:r[3],[STRIPPED] }
     programmi.sort((a,b)=>a.quando-b.quando); mostraLista();
   }catch(e){ document.getElementById('lista').innerHTML="Non riesco a caricare il foglio."; }
 }
