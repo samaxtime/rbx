@@ -13,12 +13,7 @@
   .sottotitolo{color:#ccc;margin-top:4px;font-size:14px}
   .badge{display:inline-block;margin:18px auto;padding:9px 20px;border-radius:20px;font-weight:800;font-size:14px}
   .offline{background:#333;color:#ff5555}
-  .online{background:#00c853;color:#fff;animation:blink 1s infinite;box-shadow:0 0 15px #00c853}
-  @keyframes blink{50%{opacity:.6}}
-  .card{background:#1a1a1a;border:1px solid #333;border-radius:16px;max-width:520px;margin:14px auto;padding:20px;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-  .card h2{font-size:20px;margin-bottom:6px}
-  .card p{color:#bbb;font-size:14px;line-height:1.5}
-  .ora{font-size:13px;color:#ffcc00;margin-top:8px;font-weight:700}
+  .online{background:#00c853;color:#fff;box-shadow:0 0 15px #00c853}
   .prog{max-width:520px;margin:20px auto;text-align:left}
   .prog h3{margin-bottom:10px;font-size:18px}
   .prog-item{background:#141414;border:1px solid #222;border-radius:12px;padding:12px 14px;margin-bottom:10px}
@@ -29,13 +24,11 @@
   .player-btn{background:#ff1e1e;color:#fff;border:none;width:110px;height:110px;border-radius:50%;font-size:42px;cursor:pointer;box-shadow:0 0 25px #ff1e1e, 0 0 50px rgba(255,30,30,.6)}
   .player-btn:active{transform:scale(0.95)}
   .player-text{margin-top:14px;font-weight:800;font-size:16px}
-  .player-sub{color:#aaa;font-size:13px;margin-top:4px}
 
-  /* COUNTDOWN SOTTO IL PLAY - LAMPEGGIA */
+  /* COUNTDOWN SOTTO IL PLAY - FISSO, SENZA LAMPEGGIO */
   .countdown-box{margin-top:18px;background:#000;border:2px solid #ffcc00;border-radius:14px;padding:12px 10px}
-  .countdown{font-size:38px;font-weight:900;color:#ffcc00;letter-spacing:2px;text-shadow:0 0 15px rgba(255,204,0,.6);animation:lampeggia 1s infinite}
-  @keyframes lampeggia{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.03)}}
-  .countdown.in-onda{color:#00e676;border-color:#00e676;text-shadow:0 0 15px rgba(0,230,118,.6);animation:blink 0.8s infinite}
+  .countdown{font-size:38px;font-weight:900;color:#ffcc00;letter-spacing:2px;text-shadow:0 0 15px rgba(255,204,0,.6)}
+  .countdown.in-onda{color:#00e676;border-color:#00e676;text-shadow:0 0 15px rgba(0,230,118,.6)}
   .count-label{color:#aaa;font-size:13px;margin-top:2px}
   .count-titolo{font-size:14px;font-weight:800;color:#fff;margin-bottom:4px}
 
@@ -56,14 +49,13 @@
 <div class="player-card">
   <button id="playBtn" class="player-btn" onclick="togglePlay()">▶️</button>
   <div id="playerText" class="player-text">▶️ PREMI PLAY PER ASCOLTARE</div>
-  <div class="player-sub">🔴 RADIO SAMAX - In Diretta - 320 kbps</div>
 
-  <!-- COUNTDOWN SOTTO IL PLAY CHE LAMPEGGIA -->
+  <!-- COUNTDOWN SOTTO IL PLAY - FISSO -->
   <div class="countdown-box">
-    <div id="count-titolo" class="count-titolo">Caricamento programma...</div>
+    <div id="count-titolo" class="count-titolo"></div>
     <div id="countdown" class="countdown">--:--:--</div>
     <div id="count-label" class="count-label">⏳ tra</div>
-    <div id="dettaglio" class="ora"></div>
+    <div id="dettaglio" class="ora" style="font-size:13px;color:#ffcc00;margin-top:8px;font-weight:700"></div>
   </div>
 
   <audio id="radioAudio" preload="none" playsinline crossorigin="anonymous"></audio>
@@ -75,14 +67,14 @@
   <div id="npListeners" class="listeners">👥 Ascoltatori: --</div>
 </div>
 
-<div id="debugBox" class="debug">Stato player: pronto. Premi Play. | Aggiornamento automatico attivo ✅</div>
+<div id="debugBox" class="debug">Stato player: pronto. Premi Play.</div>
 
 <div class="prog">
-  <h3>📅 Prossimi Programmi <span style="font-size:12px;color:#00e676">● AUTO</span></h3>
+  <h3>📅 Prossimi Programmi</h3>
   <div id="lista">Caricamento...</div>
 </div>
 
-<div class="footer">© RADIO SAMAX - radiosamax.com<br><span id="orologio"></span><br><span style="color:#00e676">✅ Aggiornamento automatico ogni 30 secondi dal foglio Excel</span></div>
+<div class="footer">© RADIO SAMAX - radiosamax.com<br><span id="orologio"></span></div>
 
 <script>
 const STREAM_URL = "https://stream.radiostationsnetwork.com/listen/radio_samax/radio.mp3";
@@ -95,7 +87,7 @@ const playerText = document.getElementById('playerText');
 const debugBox = document.getElementById('debugBox');
 
 function logDebug(msg){
-  debugBox.textContent = "Stato player: " + msg + " | " + new Date().toLocaleTimeString('it-IT') + " | Auto-update ✅";
+  debugBox.textContent = "Stato player: " + msg + " | " + new Date().toLocaleTimeString('it-IT');
 }
 function togglePlay(){
   if(!inRiproduzione){
@@ -168,7 +160,7 @@ async function aggiornaNowPlaying(){
   }
 }
 aggiornaNowPlaying();
-setInterval(aggiornaNowPlaying, 15000);
+setInterval(aggiornaNowPlaying, 2000);
 
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1ctJ-v_F97KUQj0ZKeawqdMzsSqdfd31y3zh-t1qIQsM/export?format=csv";
 const MESI_ITA = {'gennaio':0,'febbraio':1,'marzo':2,'aprile':3,'maggio':4,'giugno':5,'luglio':6,'agosto':7,'settembre':8,'ottobre':9,'novembre':10,'dicembre':11,'gen':0,'feb':1,'mar':2,'apr':3,'mag':4,'giu':5,'lug':6,'ago':7,'set':8,'ott':9,'nov':10,'dic':11};
@@ -200,7 +192,10 @@ function parseCSV(text){
   let righe = []; let riga = [], campo = '', inVirgolette = false;
   for(let i=0;i<text.length;i++){
     let c = text[i];
-    if(c === '"'){ inVirgolette = !inVirgolette; }
+    if(c === '"'){
+      if(inVirgolette && text[i+1] === '"'){ campo += '"'; i++; }
+      else inVirgolette = !inVirgolette;
+    }
     else if(c === ',' && !inVirgolette){ riga.push(campo); campo=''; }
     else if((c === '\n' || c === '\r') && !inVirgolette){
       if(campo !== '' || riga.length>0){ riga.push(campo); righe.push(riga); riga=[]; campo=''; }
@@ -212,30 +207,31 @@ function parseCSV(text){
 }
 let programmi = [];
 let ultimoHashFoglio = "";
+let programmiBackup = [];
 async function carica(){
   try{
-    // Aggiungo ?t= per non usare la cache vecchia
     let res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
     let text = await res.text();
-    // Se il foglio è uguale a prima, non rifaccio niente
-    let nuovoHash = text.length + "_" + text.substring(0,200);
+    let nuovoHash = text.length + "_" + text;
     if(nuovoHash === ultimoHashFoglio) return;
     ultimoHashFoglio = nuovoHash;
-
     let righe = parseCSV(text);
-    programmi = [];
+    let nuoviProgrammi = [];
     for(let i=1;i<righe.length;i++){
       let r = righe[i];
       if(!r[0] || !r[2] || !r[3]) continue;
       let dataOra = parseDataOra(r[3], r[2]);
       if(!dataOra) continue;
-      programmi.push({ titolo:r[0], descrizione:r[1]||'', ora:r[2], data:r[3], quando:dataOra });
+      nuoviProgrammi.push({ titolo:r[0], descrizione:r[1]||'', ora:r[2], data:r[3], quando:dataOra });
     }
-    programmi.sort((a,b)=>a.quando - b.quando);
-    mostraLista();
-    console.log("Foglio aggiornato ✅", new Date().toLocaleTimeString());
+    if(nuoviProgrammi.length > 0){
+      programmi = nuoviProgrammi;
+      programmiBackup = nuoviProgrammi;
+      programmi.sort((a,b)=>a.quando - b.quando);
+      mostraLista();
+    }
   }catch(e){
-    document.getElementById('lista').innerHTML = "Non riesco a caricare il foglio. Riprovo tra 30 sec...";
+    if(programmiBackup.length > 0) programmi = programmiBackup;
   }
 }
 function mostraLista(){
@@ -243,7 +239,7 @@ function mostraLista(){
   programmi.forEach(p=>{
     html += `<div class="prog-item"><b>${p.titolo}</b><span>📅 ${p.data} - 🕒 ${p.ora}</span><span>${p.descrizione}</span></div>`;
   });
-  document.getElementById('lista').innerHTML = html || "Nessun programma";
+  document.getElementById('lista').innerHTML = html || "";
 }
 function aggiorna(){
   let ora = new Date();
@@ -252,7 +248,7 @@ function aggiorna(){
   let prossimo = null; let inOnda = null;
   for(let p of programmi){
     let diff = p.quando - ora;
-    if(diff <= 0 && diff > -2*60*60*1000){ inOnda = p; }
+    if(diff <= 0 && diff > -4*60*60*1000){ inOnda = p; }
     if(diff > 0 && !prossimo){ prossimo = p; }
   }
   let titoloEl = document.getElementById('count-titolo');
@@ -272,14 +268,18 @@ function aggiorna(){
     labelEl.textContent = "⏳ tra";
     detEl.innerHTML = `📅 ${prossimo.data} - 🕒 ${prossimo.ora} • ${prossimo.descrizione}`;
   } else {
-    titoloEl.textContent = "Nessun programma in arrivo";
+    // Nessun programma: lascio vuoto, senza scritta
+    titoloEl.textContent = "";
     countEl.textContent = "--:--:--";
+    countEl.className = "countdown";
+    labelEl.textContent = "";
+    detEl.innerHTML = "";
   }
 }
 carica();
 setInterval(aggiorna, 1000);
-// AGGIORNAMENTO AUTOMATICO DAL FOGLIO EXCEL OGNI 30 SECONDI - SENZA BOTTONE
-setInterval(carica, 30000);
+// AGGIORNAMENTO FOGLIO EXCEL OGNI 2 SECONDI
+setInterval(carica, 2000);
 </script>
 </body>
 </html>
