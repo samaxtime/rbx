@@ -8,21 +8,7 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:linear-gradient(180deg,#1a0000 0%, #0a0a0a 40%, #0a0a0a 100%);color:#fff;font-family:'Inter',Arial,Helvetica,sans-serif;text-align:center;padding:20px 12px 60px;min-height:100vh}
-
-  /* LOGO RADIO SAMAX PER ESTESO - UNA RIGA SOLA */
-  .logo{
-    font-size:clamp(32px, 9vw, 46px);
-    font-weight:900;
-    letter-spacing:1px;
-    color:#ff1e1e;
-    text-shadow:0 0 25px #ff1e1e, 0 0 50px #ff1e1e;
-    white-space:nowrap;
-    display:block;
-    width:100%;
-    max-width:520px;
-    margin:0 auto;
-    line-height:1.1;
-  }
+  .logo{font-size:clamp(32px, 9vw, 46px);font-weight:900;letter-spacing:1px;color:#ff1e1e;text-shadow:0 0 25px #ff1e1e, 0 0 50px #ff1e1e;white-space:nowrap;display:block;width:100%;max-width:520px;margin:0 auto;line-height:1.1}
   .logo span{color:#fff}
   .sottotitolo{color:#ccc;margin-top:6px;font-size:14px}
   .badge{display:inline-block;margin:18px auto;padding:9px 20px;border-radius:20px;font-weight:800;font-size:14px}
@@ -54,7 +40,6 @@
 </head>
 <body>
 
-<!-- LOGO PER ESTESO UNA RIGA -->
 <div class="logo">RADIO <span>SAMAX</span></div>
 <div class="sottotitolo">🎧 La tua radio - Musica, Dirette e Tanto Altro</div>
 
@@ -91,13 +76,17 @@
 <script>
 const STREAM_URL = "https://stream.radiostationsnetwork.com/listen/radio_samax/radio.mp3";
 const STATUS_URL = "https://stream.radiostationsnetwork.com/listen/radio_samax/status-json.xsl";
+const NOWPLAYING_API = "https://stream.radiostationsnetwork.com/api/nowplaying/radio_samax";
+
 let isLiveMixxx = false;
 let inRiproduzione = false;
 const audioEl = document.getElementById('radioAudio');
 const playBtn = document.getElementById('playBtn');
 const playerText = document.getElementById('playerText');
 const debugBox = document.getElementById('debugBox');
+
 function logDebug(msg){ debugBox.textContent = "Stato player: " + msg + " | " + new Date().toLocaleTimeString('it-IT'); }
+
 function togglePlay(){
   if(!inRiproduzione){
     logDebug("Connessione a RSN...");
@@ -113,48 +102,73 @@ function togglePlay(){
 audioEl.addEventListener('error', ()=>{ logDebug("ERRORE STREAM"); if(inRiproduzione){ playerText.textContent="⚠️ STREAM INTERROTTO"; inRiproduzione=false; playBtn.textContent="▶️"; }});
 audioEl.addEventListener('playing', ()=>{ inRiproduzione=true; playBtn.textContent="⏸️"; playerText.textContent="🔴 STAI ASCOLTANDO RADIO SAMAX"; logDebug("IN RIPRODUZIONE ✅"); });
 audioEl.addEventListener('waiting', ()=>{ playerText.textContent="⏳ CARICAMENTO..."; logDebug("Caricamento buffer..."); });
-function controllaSeMixxx(titolo, serverName, source){
-  let t = (titolo||"").toLowerCase();
-  let s = (serverName||"").toLowerCase();
-  if(source && source.is_live === true) return true;
-  if(t.includes("dj samax") || t.includes("mixxx") || t.includes("in diretta") || t.includes("live") || t.includes("dj ")) return true;
-  if(s.includes("live") || s.includes("dj") || s.includes("mixxx")) return true;
-  if(t === "radio samax" || t === "" || t.includes("autodj") || t.includes("playlist")) return false;
-  return false;
-}
+
+// ✅ FIX MIXXX - Chiede ad AzuraCast se sei in LIVE, non guarda il titolo canzone
 async function aggiornaNowPlaying(){
   try{
-    let res = await fetch(STATUS_URL + "?t=" + Date.now());
-    let data = await res.json();
-    let s = data.icestats && data.icestats.source;
-    if(Array.isArray(s)) s = s[0];
-    if(s){
-      let titolo = s.title || s.server_name || "Radio Samax";
-      isLiveMixxx = controllaSeMixxx(titolo, s.server_name, s);
-      document.getElementById('npTitle').textContent = "🎵 " + titolo;
-      document.getElementById('npSource').textContent = "Sorgente: " + (s.server_name || "RSN AzuraCast") + " • " + (s.bitrate || "320") + " kbps";
-      document.getElementById('npListeners').textContent = "👥 Ascoltatori ora: " + (s.listeners ?? "--") + " / 10.000";
-      let statoEl = document.getElementById('stato');
-      let liveEl = document.getElementById('npLive');
-      if(isLiveMixxx){
-        statoEl.textContent = "● IN ONDA - LIVE";
-        statoEl.className = "badge online";
-        liveEl.textContent = "🎙️ Sorgente: MIXXX - DJ IN DIRETTA";
-        liveEl.style.color = "#00e676";
-      } else {
-        statoEl.textContent = "● IN ATTESA DELLA DIRETTA";
-        statoEl.className = "badge attesa";
-        liveEl.textContent = "🎧 Sorgente: DJ Pannello - In attesa della diretta";
-        liveEl.style.color = "#ffcc00";
+    // 1. Controllo LIVE vero da AzuraCast
+    try{
+      let resLive = await fetch(NOWPLAYING_API + "?t=" + Date.now());
+      let dataLive = await resLive.json();
+      if(dataLive.live && typeof dataLive.live.is_live !== "undefined"){
+        isLiveMixxx = (dataLive.live.is_live === true);
+        // Se c'è anche il nome streamer, lo uso per il debug
+        if(isLiveMixxx) console.log("MIXXX LIVE ✅ Streamer:", dataLive.live.streamer_name);
       }
+      // Aggiorno anche titolo da API se c'è, è più preciso
+      if(dataLive.now_playing && dataLive.now_playing.song){
+        let song = dataLive.now_playing.song;
+        let titoloAPI = (song.artist ? song.artist + " - " : "") + (song.title || "");
+        if(titoloAPI) document.getElementById('npTitle').textContent = "🎵 " + titoloAPI;
+      }
+      if(dataLive.listeners && typeof dataLive.listeners.current !== "undefined"){
+        document.getElementById('npListeners').textContent = "👥 Ascoltatori ora: " + dataLive.listeners.current + " / 10.000";
+      }
+    }catch(eLive){ console.log("API AzuraCast non risponde, uso Icecast", eLive); }
+
+    // 2. Fallback Icecast per titolo / ascoltatori se API non li ha dati
+    try{
+      let res = await fetch(STATUS_URL + "?t=" + Date.now());
+      let data = await res.json();
+      let s = data.icestats && data.icestats.source;
+      if(Array.isArray(s)) s = s[0];
+      if(s){
+        // Se l'API non ha già messo il titolo, lo metto da Icecast
+        if(document.getElementById('npTitle').textContent.includes("Caricamento")){
+          let titolo = s.title || s.server_name || "Radio Samax";
+          document.getElementById('npTitle').textContent = "🎵 " + titolo;
+        }
+        document.getElementById('npSource').textContent = "Sorgente: " + (s.server_name || "RSN AzuraCast") + " • " + (s.bitrate || "320") + " kbps";
+        // Se l'API non ha dato gli ascoltatori, uso Icecast
+        if(document.getElementById('npListeners').textContent.includes("--")){
+          document.getElementById('npListeners').textContent = "👥 Ascoltatori ora: " + (s.listeners ?? "--") + " / 10.000";
+        }
+        // Fallback extra: se API non risponde, controllo anche is_live da Icecast
+        if(s.is_live === true) isLiveMixxx = true;
+      }
+    }catch(eIce){ console.log("Icecast non risponde", eIce); }
+
+    // 3. Badge IN ONDA solo se Mixxx è collegato davvero
+    let statoEl = document.getElementById('stato');
+    let liveEl = document.getElementById('npLive');
+    if(isLiveMixxx){
+      statoEl.textContent = "● IN ONDA - LIVE";
+      statoEl.className = "badge online";
+      liveEl.textContent = "🎙️ Sorgente: MIXXX - DJ IN DIRETTA";
+      liveEl.style.color = "#00e676";
+    } else {
+      statoEl.textContent = "● IN ATTESA DELLA DIRETTA";
+      statoEl.className = "badge attesa";
+      liveEl.textContent = "🎧 Sorgente: DJ Pannello - In attesa della diretta";
+      liveEl.style.color = "#ffcc00";
     }
   }catch(e){
-    document.getElementById('npTitle').textContent = "🎵 Radio Samax - Musica non-stop";
-    isLiveMixxx = false;
+    console.log("Errore controllo live:", e);
   }
 }
 aggiornaNowPlaying();
 setInterval(aggiornaNowPlaying, 2000);
+
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1ctJ-v_F97KUQj0ZKeawqdMzsSqdfd31y3zh-t1qIQsM/export?format=csv";
 const MESI_ITA = {'gennaio':0,'febbraio':1,'marzo':2,'aprile':3,'maggio':4,'giugno':5,'luglio':6,'agosto':7,'settembre':8,'ottobre':9,'novembre':10,'dicembre':11,'gen':0,'feb':1,'mar':2,'apr':3,'mag':4,'giu':5,'lug':6,'ago':7,'set':8,'ott':9,'nov':10,'dic':11};
 function parseDataOra(dataStr, oraStr){
