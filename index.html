@@ -8,9 +8,23 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:linear-gradient(180deg,#1a0000 0%, #0a0a0a 40%, #0a0a0a 100%);color:#fff;font-family:'Inter',Arial,Helvetica,sans-serif;text-align:center;padding:20px 12px 60px;min-height:100vh}
-  .logo{font-size:48px;font-weight:900;letter-spacing:3px;color:#ff1e1e;text-shadow:0 0 25px #ff1e1e, 0 0 50px #ff1e1e}
+
+  /* LOGO RADIO SAMAX PER ESTESO - UNA RIGA SOLA */
+  .logo{
+    font-size:clamp(32px, 9vw, 46px);
+    font-weight:900;
+    letter-spacing:1px;
+    color:#ff1e1e;
+    text-shadow:0 0 25px #ff1e1e, 0 0 50px #ff1e1e;
+    white-space:nowrap;
+    display:block;
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    line-height:1.1;
+  }
   .logo span{color:#fff}
-  .sottotitolo{color:#ccc;margin-top:4px;font-size:14px}
+  .sottotitolo{color:#ccc;margin-top:6px;font-size:14px}
   .badge{display:inline-block;margin:18px auto;padding:9px 20px;border-radius:20px;font-weight:800;font-size:14px}
   .offline{background:#333;color:#ff5555}
   .online{background:#00c853;color:#fff;box-shadow:0 0 15px #00c853}
@@ -40,6 +54,7 @@
 </head>
 <body>
 
+<!-- LOGO PER ESTESO UNA RIGA -->
 <div class="logo">RADIO <span>SAMAX</span></div>
 <div class="sottotitolo">🎧 La tua radio - Musica, Dirette e Tanto Altro</div>
 
@@ -76,19 +91,13 @@
 <script>
 const STREAM_URL = "https://stream.radiostationsnetwork.com/listen/radio_samax/radio.mp3";
 const STATUS_URL = "https://stream.radiostationsnetwork.com/listen/radio_samax/status-json.xsl";
-
-// ✅ QUESTA È LA CHIAVE: true solo se suona Mixxx, false se è il DJ del pannello
 let isLiveMixxx = false;
-let ultimoTitoloStream = "";
-
 let inRiproduzione = false;
 const audioEl = document.getElementById('radioAudio');
 const playBtn = document.getElementById('playBtn');
 const playerText = document.getElementById('playerText');
 const debugBox = document.getElementById('debugBox');
-
 function logDebug(msg){ debugBox.textContent = "Stato player: " + msg + " | " + new Date().toLocaleTimeString('it-IT'); }
-
 function togglePlay(){
   if(!inRiproduzione){
     logDebug("Connessione a RSN...");
@@ -104,24 +113,15 @@ function togglePlay(){
 audioEl.addEventListener('error', ()=>{ logDebug("ERRORE STREAM"); if(inRiproduzione){ playerText.textContent="⚠️ STREAM INTERROTTO"; inRiproduzione=false; playBtn.textContent="▶️"; }});
 audioEl.addEventListener('playing', ()=>{ inRiproduzione=true; playBtn.textContent="⏸️"; playerText.textContent="🔴 STAI ASCOLTANDO RADIO SAMAX"; logDebug("IN RIPRODUZIONE ✅"); });
 audioEl.addEventListener('waiting', ()=>{ playerText.textContent="⏳ CARICAMENTO..."; logDebug("Caricamento buffer..."); });
-
-// ✅ RICONOSCE SE È MIXXX O DJ DEL PANNELLO
 function controllaSeMixxx(titolo, serverName, source){
   let t = (titolo||"").toLowerCase();
   let s = (serverName||"").toLowerCase();
-  // AzuraCast: quando sei in diretta con Mixxx, il server_name / title cambia
-  // Aggiungi qui le parole che usa il tuo Mixxx
   if(source && source.is_live === true) return true;
-  if(t.includes("dj samax") || t.includes("samax") && t.includes("live")) return true;
-  if(t.includes("mixxx") || t.includes("in diretta") || t.includes("live") || t.includes("dj ")) return true;
+  if(t.includes("dj samax") || t.includes("mixxx") || t.includes("in diretta") || t.includes("live") || t.includes("dj ")) return true;
   if(s.includes("live") || s.includes("dj") || s.includes("mixxx")) return true;
-  // Se il titolo è uguale a "Radio Samax" o è una playlist AutoDJ, NON è Mixxx
   if(t === "radio samax" || t === "" || t.includes("autodj") || t.includes("playlist")) return false;
-  // Se non riconosce, controlla: se il titolo cambia spesso è AutoDJ, se è fisso con il tuo nome è Mixxx
-  // Di default: se c'è un titolo canzone normale, è il pannello in attesa
   return false;
 }
-
 async function aggiornaNowPlaying(){
   try{
     let res = await fetch(STATUS_URL + "?t=" + Date.now());
@@ -130,14 +130,10 @@ async function aggiornaNowPlaying(){
     if(Array.isArray(s)) s = s[0];
     if(s){
       let titolo = s.title || s.server_name || "Radio Samax";
-      ultimoTitoloStream = titolo;
-      // ✅ DECIDE SE È MIXXX
       isLiveMixxx = controllaSeMixxx(titolo, s.server_name, s);
-
       document.getElementById('npTitle').textContent = "🎵 " + titolo;
       document.getElementById('npSource').textContent = "Sorgente: " + (s.server_name || "RSN AzuraCast") + " • " + (s.bitrate || "320") + " kbps";
       document.getElementById('npListeners').textContent = "👥 Ascoltatori ora: " + (s.listeners ?? "--") + " / 10.000";
-
       let statoEl = document.getElementById('stato');
       let liveEl = document.getElementById('npLive');
       if(isLiveMixxx){
@@ -159,7 +155,6 @@ async function aggiornaNowPlaying(){
 }
 aggiornaNowPlaying();
 setInterval(aggiornaNowPlaying, 2000);
-
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1ctJ-v_F97KUQj0ZKeawqdMzsSqdfd31y3zh-t1qIQsM/export?format=csv";
 const MESI_ITA = {'gennaio':0,'febbraio':1,'marzo':2,'aprile':3,'maggio':4,'giugno':5,'luglio':6,'agosto':7,'settembre':8,'ottobre':9,'novembre':10,'dicembre':11,'gen':0,'feb':1,'mar':2,'apr':3,'mag':4,'giu':5,'lug':6,'ago':7,'set':8,'ott':9,'nov':10,'dic':11};
 function parseDataOra(dataStr, oraStr){
@@ -246,9 +241,6 @@ function aggiorna(){
   let countEl = document.getElementById('countdown');
   let labelEl = document.getElementById('count-label');
   let detEl = document.getElementById('dettaglio');
-
-  // ✅ LOGICA NUOVA:
-  // Se è arrivato l'orario MA Mixxx non sta suonando -> IN ATTESA, non IN ONDA
   if(inOndaOrario && isLiveMixxx){
     titoloEl.textContent = "🔴 " + inOndaOrario.titolo;
     countEl.textContent = "IN ONDA";
