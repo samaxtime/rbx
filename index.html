@@ -3,287 +3,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RADIO SAMAX - In Diretta</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;900&display=swap" rel="stylesheet">
+<title>TEST LIVE MIXXX</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{background:linear-gradient(180deg,#1a0000 0%, #0a0a0a 40%, #0a0a0a 100%);color:#fff;font-family:'Inter',Arial,Helvetica,sans-serif;text-align:center;padding:20px 12px 60px;min-height:100vh}
-  .logo{font-size:clamp(32px, 9vw, 46px);font-weight:900;letter-spacing:1px;color:#ff1e1e;text-shadow:0 0 25px #ff1e1e, 0 0 50px #ff1e1e;white-space:nowrap;display:block;width:100%;max-width:520px;margin:0 auto;line-height:1.1}
-  .logo span{color:#fff}
-  .sottotitolo{color:#ccc;margin-top:6px;font-size:14px}
-  .badge{display:inline-block;margin:18px auto;padding:9px 20px;border-radius:20px;font-weight:800;font-size:14px}
-  .offline{background:#333;color:#ff5555}
-  .online{background:#00c853;color:#fff;box-shadow:0 0 15px #00c853}
-  .attesa{background:#ffcc00;color:#000;box-shadow:0 0 15px rgba(255,204,0,.6)}
-  .prog{max-width:520px;margin:20px auto;text-align:left}
-  .prog h3{margin-bottom:10px;font-size:18px}
-  .prog-item{background:#141414;border:1px solid #222;border-radius:12px;padding:12px 14px;margin-bottom:10px}
-  .prog-item b{font-size:15px}
-  .prog-item span{font-size:12px;color:#aaa;display:block;margin-top:3px}
-  .footer{margin-top:30px;color:#666;font-size:12px}
-  .player-card{background:linear-gradient(180deg,#221111,#1a1a1a);border:2px solid #ff1e1e;border-radius:20px;max-width:520px;margin:14px auto;padding:28px;text-align:center;box-shadow:0 0 30px rgba(255,30,30,.35)}
-  .player-btn{background:#ff1e1e;color:#fff;border:none;width:110px;height:110px;border-radius:50%;font-size:42px;cursor:pointer;box-shadow:0 0 25px #ff1e1e, 0 0 50px rgba(255,30,30,.6)}
-  .player-btn:active{transform:scale(0.95)}
-  .player-text{margin-top:14px;font-weight:800;font-size:16px}
-  .countdown-box{margin-top:18px;background:#000;border:2px solid #ffcc00;border-radius:14px;padding:12px 10px}
-  .countdown{font-size:38px;font-weight:900;color:#ffcc00;letter-spacing:2px;text-shadow:0 0 15px rgba(255,204,0,.6)}
-  .countdown.in-onda{color:#00e676;text-shadow:0 0 15px rgba(0,230,118,.6)}
-  .countdown.attesa{color:#ffcc00}
-  .count-label{color:#aaa;font-size:13px;margin-top:2px}
-  .count-titolo{font-size:14px;font-weight:800;color:#fff;margin-bottom:4px}
-  .debug{max-width:520px;margin:10px auto;background:#111;border:1px solid #333;border-radius:10px;padding:10px;font-size:12px;color:#aaa;text-align:left;word-break:break-all}
-  .nowplaying{background:#111;border:1px solid #444;border-radius:14px;max-width:520px;margin:12px auto;padding:16px;box-shadow:0 5px 20px rgba(0,0,0,.4)}
-  .nowplaying b{color:#fff;font-size:18px}
-  .nowplaying span{color:#ccc;font-size:13px;display:block;margin-top:4px}
-  .listeners{color:#00e676;font-weight:800;font-size:14px;margin-top:6px}
+  body{background:#000;color:#fff;font-family:Arial;text-align:center;padding:20px}
+  .box{background:#111;border:2px solid #ffcc00;border-radius:14px;padding:16px;max-width:500px;margin:15px auto;text-align:left;font-size:14px;word-break:break-all}
+  .verde{border-color:#00e676;color:#00e676}
+  .giallo{border-color:#ffcc00;color:#ffcc00}
+  button{background:#ff1e1e;color:#fff;border:none;padding:14px 20px;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;width:100%;max-width:500px}
 </style>
 </head>
 <body>
 
-<div class="logo">RADIO <span>SAMAX</span></div>
-<div class="sottotitolo">🎧 La tua radio - Musica, Dirette e Tanto Altro</div>
+<h2>🔧 TEST MIXXX LIVE</h2>
+<p>Accendi Mixxx e premi TEST</p>
 
-<div id="stato" class="badge attesa">● IN ATTESA DELLA DIRETTA</div>
+<button onclick="test()">🔄 TEST ORA</button>
 
-<div class="player-card">
-  <button id="playBtn" class="player-btn" onclick="togglePlay()">▶️</button>
-  <div id="playerText" class="player-text">▶️ PREMI PLAY PER ASCOLTARE</div>
-  <div class="countdown-box">
-    <div id="count-titolo" class="count-titolo"></div>
-    <div id="countdown" class="countdown">--:--:--</div>
-    <div id="count-label" class="count-label">⏳ tra</div>
-    <div id="dettaglio" style="font-size:13px;color:#ffcc00;margin-top:8px;font-weight:700"></div>
-  </div>
-  <audio id="radioAudio" preload="none" playsinline crossorigin="anonymous"></audio>
-</div>
-
-<div class="nowplaying">
-  <b id="npTitle">🎵 Caricamento brano...</b>
-  <span id="npSource">Sorgente: AzuraCast RSN</span>
-  <span id="npLive" style="color:#ffcc00;font-weight:800">🎧 Sorgente: In attesa...</span>
-  <div id="npListeners" class="listeners">👥 Ascoltatori: --</div>
-</div>
-
-<div id="debugBox" class="debug">Stato player: pronto. Premi Play.</div>
-
-<div class="prog">
-  <h3>📅 Prossimi Programmi</h3>
-  <div id="lista">Caricamento...</div>
-</div>
-
-<div class="footer">© RADIO SAMAX - radiosamax.com<br><span id="orologio"></span></div>
+<div id="risultato" class="box giallo">Premi TEST...</div>
+<div id="raw" class="box">Raw JSON qui...</div>
 
 <script>
-const STREAM_URL = "https://stream.radiostationsnetwork.com/listen/radio_samax/radio.mp3";
-const STATUS_URL = "https://stream.radiostationsnetwork.com/listen/radio_samax/status-json.xsl";
-const NOWPLAYING_API = "https://stream.radiostationsnetwork.com/api/nowplaying/radio_samax";
+async function test(){
+  document.getElementById('risultato').textContent = "⏳ Sto controllando...";
+  document.getElementById('risultato').className = "box giallo";
 
-let isLiveMixxx = false;
-let inRiproduzione = false;
-const audioEl = document.getElementById('radioAudio');
-const playBtn = document.getElementById('playBtn');
-const playerText = document.getElementById('playerText');
-const debugBox = document.getElementById('debugBox');
+  const URLS = [
+    "https://stream.radiostationsnetwork.com/api/nowplaying/radio_samax",
+    "https://stream.radiostationsnetwork.com/api/nowplaying_static/radio_samax.json",
+    "https://stream.radiostationsnetwork.com/listen/radio_samax/status-json.xsl"
+  ];
 
-function logDebug(msg){ debugBox.textContent = "Stato player: " + msg + " | " + new Date().toLocaleTimeString('it-IT'); }
+  let out = "";
 
-function togglePlay(){
-  if(!inRiproduzione){
-    logDebug("Connessione a RSN...");
-    playerText.textContent = "⏳ CONNESSIONE..."; playBtn.textContent = "⏳";
-    audioEl.pause(); audioEl.src = STREAM_URL; audioEl.volume = 1.0; audioEl.muted = false;
-    audioEl.play().then(()=>{ inRiproduzione=true; playBtn.textContent="⏸️"; playerText.textContent="🔴 STAI ASCOLTANDO RADIO SAMAX"; logDebug("IN RIPRODUZIONE ✅ via RSN"); })
-    .catch((e)=>{ inRiproduzione=false; playBtn.textContent="▶️"; playerText.textContent="⚠️ PREMI ANCORA PLAY"; logDebug("Bloccato: "+e.message); });
-  } else {
-    audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load();
-    inRiproduzione=false; playBtn.textContent="▶️"; playerText.textContent="▶️ PREMI PLAY PER ASCOLTARE"; logDebug("Pausa");
-  }
-}
-audioEl.addEventListener('error', ()=>{ logDebug("ERRORE STREAM"); if(inRiproduzione){ playerText.textContent="⚠️ STREAM INTERROTTO"; inRiproduzione=false; playBtn.textContent="▶️"; }});
-audioEl.addEventListener('playing', ()=>{ inRiproduzione=true; playBtn.textContent="⏸️"; playerText.textContent="🔴 STAI ASCOLTANDO RADIO SAMAX"; logDebug("IN RIPRODUZIONE ✅"); });
-audioEl.addEventListener('waiting', ()=>{ playerText.textContent="⏳ CARICAMENTO..."; logDebug("Caricamento buffer..."); });
-
-// ✅ FIX MIXXX - Chiede ad AzuraCast se sei in LIVE, non guarda il titolo canzone
-async function aggiornaNowPlaying(){
-  try{
-    // 1. Controllo LIVE vero da AzuraCast
+  for(let url of URLS){
     try{
-      let resLive = await fetch(NOWPLAYING_API + "?t=" + Date.now());
-      let dataLive = await resLive.json();
-      if(dataLive.live && typeof dataLive.live.is_live !== "undefined"){
-        isLiveMixxx = (dataLive.live.is_live === true);
-        // Se c'è anche il nome streamer, lo uso per il debug
-        if(isLiveMixxx) console.log("MIXXX LIVE ✅ Streamer:", dataLive.live.streamer_name);
-      }
-      // Aggiorno anche titolo da API se c'è, è più preciso
-      if(dataLive.now_playing && dataLive.now_playing.song){
-        let song = dataLive.now_playing.song;
-        let titoloAPI = (song.artist ? song.artist + " - " : "") + (song.title || "");
-        if(titoloAPI) document.getElementById('npTitle').textContent = "🎵 " + titoloAPI;
-      }
-      if(dataLive.listeners && typeof dataLive.listeners.current !== "undefined"){
-        document.getElementById('npListeners').textContent = "👥 Ascoltatori ora: " + dataLive.listeners.current + " / 10.000";
-      }
-    }catch(eLive){ console.log("API AzuraCast non risponde, uso Icecast", eLive); }
+      let r = await fetch(url + "?t=" + Date.now());
+      out += "\n--- " + url + " ---\nStato: " + r.status + "\n";
+      if(!r.ok){ out += "ERRORE: non risponde\n"; continue; }
+      let d = await r.json();
+      if(Array.isArray(d)) d = d[0];
+      out += JSON.stringify(d, null, 2).substring(0, 1500) + "\n";
 
-    // 2. Fallback Icecast per titolo / ascoltatori se API non li ha dati
-    try{
-      let res = await fetch(STATUS_URL + "?t=" + Date.now());
-      let data = await res.json();
-      let s = data.icestats && data.icestats.source;
-      if(Array.isArray(s)) s = s[0];
-      if(s){
-        // Se l'API non ha già messo il titolo, lo metto da Icecast
-        if(document.getElementById('npTitle').textContent.includes("Caricamento")){
-          let titolo = s.title || s.server_name || "Radio Samax";
-          document.getElementById('npTitle').textContent = "🎵 " + titolo;
-        }
-        document.getElementById('npSource').textContent = "Sorgente: " + (s.server_name || "RSN AzuraCast") + " • " + (s.bitrate || "320") + " kbps";
-        // Se l'API non ha dato gli ascoltatori, uso Icecast
-        if(document.getElementById('npListeners').textContent.includes("--")){
-          document.getElementById('npListeners').textContent = "👥 Ascoltatori ora: " + (s.listeners ?? "--") + " / 10.000";
-        }
-        // Fallback extra: se API non risponde, controllo anche is_live da Icecast
-        if(s.is_live === true) isLiveMixxx = true;
-      }
-    }catch(eIce){ console.log("Icecast non risponde", eIce); }
+      // Controllo live
+      let live = "NON TROVATO";
+      if(d.live) live = "live.is_live=" + d.live.is_live + " | streamer=" + d.live.streamer_name;
+      if(d.icestats) live = "Icecast - vedi sopra";
+      out += ">>> LIVE: " + live + "\n";
 
-    // 3. Badge IN ONDA solo se Mixxx è collegato davvero
-    let statoEl = document.getElementById('stato');
-    let liveEl = document.getElementById('npLive');
-    if(isLiveMixxx){
-      statoEl.textContent = "● IN ONDA - LIVE";
-      statoEl.className = "badge online";
-      liveEl.textContent = "🎙️ Sorgente: MIXXX - DJ IN DIRETTA";
-      liveEl.style.color = "#00e676";
-    } else {
-      statoEl.textContent = "● IN ATTESA DELLA DIRETTA";
-      statoEl.className = "badge attesa";
-      liveEl.textContent = "🎧 Sorgente: DJ Pannello - In attesa della diretta";
-      liveEl.style.color = "#ffcc00";
+    }catch(e){
+      out += "\n--- " + url + " ---\nERRORE: " + e.message + " (CORS bloccato?)\n";
     }
-  }catch(e){
-    console.log("Errore controllo live:", e);
   }
-}
-aggiornaNowPlaying();
-setInterval(aggiornaNowPlaying, 2000);
 
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1ctJ-v_F97KUQj0ZKeawqdMzsSqdfd31y3zh-t1qIQsM/export?format=csv";
-const MESI_ITA = {'gennaio':0,'febbraio':1,'marzo':2,'aprile':3,'maggio':4,'giugno':5,'luglio':6,'agosto':7,'settembre':8,'ottobre':9,'novembre':10,'dicembre':11,'gen':0,'feb':1,'mar':2,'apr':3,'mag':4,'giu':5,'lug':6,'ago':7,'set':8,'ott':9,'nov':10,'dic':11};
-function parseDataOra(dataStr, oraStr){
-  if(!dataStr) return null;
-  dataStr = String(dataStr).trim().toLowerCase();
-  oraStr = String(oraStr || "00:00").trim();
-  let giorno, mese, anno;
-  let m = dataStr.match(/(\d{1,2})\s+([a-zà]+)\s+(\d{4})/);
-  if(m){ giorno = parseInt(m[1]); mese = MESI_ITA[m[2]]; anno = parseInt(m[3]); }
-  else if(dataStr.includes('/')){ let p = dataStr.split('/'); giorno = parseInt(p[0]); mese = parseInt(p[1])-1; anno = parseInt(p[2]); }
-  else if(dataStr.includes('-')){ let p = dataStr.split('-'); if(p[0].length === 4){ anno=parseInt(p[0]); mese=parseInt(p[1])-1; giorno=parseInt(p[2]); } else { giorno=parseInt(p[0]); mese=parseInt(p[1])-1; anno=parseInt(p[2]); } }
-  else { return null; }
-  if(mese===undefined || isNaN(giorno) || isNaN(anno)) return null;
-  let o = oraStr.match(/(\d{1,2})[:.](\d{2})/);
-  let ore = o ? parseInt(o[1]) : 0;
-  let minuti = o ? parseInt(o[2]) : 0;
-  return new Date(anno, mese, giorno, ore, minuti, 0);
-}
-function formatCountdown(ms){
-  if(ms < 0) ms = 0;
-  let tot = Math.floor(ms/1000);
-  let h = Math.floor(tot/3600);
-  let min = Math.floor((tot%3600)/60);
-  let sec = tot%60;
-  return String(h).padStart(2,'0')+":"+String(min).padStart(2,'0')+":"+String(sec).padStart(2,'0');
-}
-function parseCSV(text){
-  let righe = []; let riga = [], campo = '', inVirgolette = false;
-  for(let i=0;i<text.length;i++){
-    let c = text[i];
-    if(c === '"'){ if(inVirgolette && text[i+1] === '"'){ campo += '"'; i++; } else inVirgolette = !inVirgolette; }
-    else if(c === ',' && !inVirgolette){ riga.push(campo); campo=''; }
-    else if((c === '\n' || c === '\r') && !inVirgolette){
-      if(campo !== '' || riga.length>0){ riga.push(campo); righe.push(riga); riga=[]; campo=''; }
-      if(c === '\r' && text[i+1] === '\n') i++;
-    } else { campo += c; }
-  }
-  if(campo !== '' || riga.length>0){ riga.push(campo); righe.push(riga); }
-  return righe;
-}
-let programmi = [];
-let ultimoHashFoglio = "";
-let programmiBackup = [];
-async function carica(){
-  try{
-    let res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
-    let text = await res.text();
-    let nuovoHash = text.length + "_" + text;
-    if(nuovoHash === ultimoHashFoglio) return;
-    ultimoHashFoglio = nuovoHash;
-    let righe = parseCSV(text);
-    let nuoviProgrammi = [];
-    for(let i=1;i<righe.length;i++){
-      let r = righe[i];
-      if(!r[0] || !r[2] || !r[3]) continue;
-      let dataOra = parseDataOra(r[3], r[2]);
-      if(!dataOra) continue;
-      nuoviProgrammi.push({ titolo:r[0], descrizione:r[1]||'', ora:r[2], data:r[3], quando:dataOra });
-    }
-    if(nuoviProgrammi.length > 0){
-      programmi = nuoviProgrammi;
-      programmiBackup = nuoviProgrammi;
-      programmi.sort((a,b)=>a.quando - b.quando);
-      mostraLista();
-    }
-  }catch(e){ if(programmiBackup.length > 0) programmi = programmiBackup; }
-}
-function mostraLista(){
-  let html = "";
-  programmi.forEach(p=>{ html += `<div class="prog-item"><b>${p.titolo}</b><span>📅 ${p.data} - 🕒 ${p.ora}</span><span>${p.descrizione}</span></div>`; });
-  document.getElementById('lista').innerHTML = html || "";
-}
-function aggiorna(){
-  let ora = new Date();
-  document.getElementById('orologio').textContent = "Ora: " + ora.toLocaleTimeString('it-IT') + " - " + ora.toLocaleDateString('it-IT');
-  if(programmi.length === 0) return;
-  let prossimo = null; let inOndaOrario = null;
-  for(let p of programmi){
-    let diff = p.quando - ora;
-    if(diff <= 0 && diff > -4*60*60*1000){ inOndaOrario = p; }
-    if(diff > 0 && !prossimo){ prossimo = p; }
-  }
-  let titoloEl = document.getElementById('count-titolo');
-  let countEl = document.getElementById('countdown');
-  let labelEl = document.getElementById('count-label');
-  let detEl = document.getElementById('dettaglio');
-  if(inOndaOrario && isLiveMixxx){
-    titoloEl.textContent = "🔴 " + inOndaOrario.titolo;
-    countEl.textContent = "IN ONDA";
-    countEl.className = "countdown in-onda";
-    labelEl.textContent = "Stai ascoltando ora - Mixxx in diretta";
-    detEl.innerHTML = `📅 ${inOndaOrario.data} - 🕒 ${inOndaOrario.ora} • ${inOndaOrario.descrizione}`;
-  } else if(inOndaOrario && !isLiveMixxx){
-    titoloEl.textContent = "🟡 " + inOndaOrario.titolo;
-    countEl.textContent = "IN ATTESA";
-    countEl.className = "countdown attesa";
-    labelEl.textContent = "Orario arrivato - DJ pannello in attesa di Mixxx";
-    detEl.innerHTML = `📅 ${inOndaOrario.data} - 🕒 ${inOndaOrario.ora} • In attesa che il DJ entri in diretta`;
-  } else if(prossimo){
-    titoloEl.textContent = prossimo.titolo;
-    countEl.textContent = formatCountdown(prossimo.quando - ora);
-    countEl.className = "countdown";
-    labelEl.textContent = "⏳ tra";
-    detEl.innerHTML = `📅 ${prossimo.data} - 🕒 ${prossimo.ora} • ${prossimo.descrizione}`;
+  document.getElementById('raw').textContent = out;
+
+  // Risultato semplice
+  if(out.includes('"is_live":true') || out.includes('"is_live": true')){
+    document.getElementById('risultato').textContent = "✅ MIXXX RILEVATO! is_live = TRUE - Il codice deve diventare VERDE";
+    document.getElementById('risultato').className = "box verde";
+  } else if(out.includes('"is_live":false') || out.includes('"is_live": false')){
+    document.getElementById('risultato').textContent = "🟡 MIXXX NON RILEVATO - is_live = FALSE - Sei su AutoDJ / Pannello";
+    document.getElementById('risultato').className = "box giallo";
   } else {
-    titoloEl.textContent = "";
-    countEl.textContent = "--:--:--";
-    countEl.className = "countdown";
-    labelEl.textContent = "";
-    detEl.innerHTML = "";
+    document.getElementById('risultato').textContent = "❌ API NON RISPONDE / BLOCCATA - Dobbiamo usare un altro modo. Copiami il testo sotto e mandamelo!";
+    document.getElementById('risultato').className = "box giallo";
   }
 }
-carica();
-setInterval(aggiorna, 1000);
-setInterval(carica, 2000);
+test();
+setInterval(test, 5000);
 </script>
 </body>
 </html>
