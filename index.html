@@ -81,10 +81,13 @@ const NOWPLAYING_API = "https://stream.radiostationsnetwork.com/api/nowplaying/r
 let isLiveMixxx = false;
 let ultimoTitoloStream = "";
 let inRiproduzione = false;
-let vuoleAscoltare = false; // FIX 1: l'utente vuole ascoltare, anche se cade la connessione
+
+// === RICONNESSIONE IMMEDIATA ===
+let vuoleAscoltare = false;
 let tentativiRiconnessione = 0;
 let timeoutRiconnessione = null;
 let timeoutBuffer = null;
+let staRiconnessione = false;
 
 const audioEl = document.getElementById('radioAudio');
 const playBtn = document.getElementById('playBtn');
@@ -93,39 +96,41 @@ const debugBox = document.getElementById('debugBox');
 
 function logDebug(msg){ debugBox.textContent = "Stato player: " + msg + " | " + new Date().toLocaleTimeString('it-IT'); }
 
-// FIX 1 - FUNZIONE UNICA PER AVVIARE / RIAVVIARE
 function avviaStream(isReconnect = false){
   clearTimeout(timeoutRiconnessione);
   clearTimeout(timeoutBuffer);
-  // Cache-busting: evita che il browser ripeschi una connessione morta
+  staRiconnessione = false;
   const urlConCacheBuster = STREAM_URL + (STREAM_URL.includes('?') ? '&' : '?') + 't=' + Date.now();
   audioEl.src = urlConCacheBuster;
   audioEl.volume = 1.0;
   audioEl.muted = false;
   playerText.textContent = isReconnect ? "🔄 RICONNESSIONE..." : "⏳ CONNESSIONE...";
   playBtn.textContent = "⏳";
-  logDebug(isReconnect ? "Riconnessione tentativo " + tentativiRiconnessione + "..." : "Connessione a RSN...");
+  logDebug(isReconnect ? "Riconnessione immediata..." : "Connessione a RSN...");
   audioEl.play().then(()=>{
     tentativiRiconnessione = 0;
     inRiproduzione = true;
     playBtn.textContent = "⏸️";
     playerText.textContent = "🔴 STAI ASCOLTANDO RADIO SAMAX";
-    logDebug("IN RIPRODUZIONE ✅ via RSN");
+    logDebug("IN RIPRODUZIONE ✅");
   }).catch((e)=>{
-    // Se è l'utente che ha premuto Play, il browser a volte blocca. Se è riconnessione, riprova.
-    logDebug("Play bloccato / in attesa: " + e.message);
-    if(vuoleAscoltare) programmaRiconnessione();
+    logDebug("Play bloccato: " + e.message);
+    if(vuoleAscoltare) programmaRiconnessione(true);
   });
 }
 
-function programmaRiconnessione(){
+function programmaRiconnessione(immediata = false){
   if(!vuoleAscoltare) return;
+  if(staRiconnessione) return;
+  staRiconnessione = true;
   clearTimeout(timeoutRiconnessione);
   tentativiRiconnessione++;
-  // Backoff: 1s, 2s, 4s, max 5s - non martella il server
-  const attesa = Math.min(1000 * Math.pow(2, tentativiRiconnessione - 1), 5000);
-  playerText.textContent = "🔄 RICONNESSIONE IN " + (attesa/1000) + "s...";
-  logDebug("Riconnessione tra " + attesa + "ms (tentativo " + tentativiRiconnessione + ")");
+  let attesa = 300;
+  if(tentativiRiconnessione > 3) attesa = 800;
+  if(tentativiRiconnessione > 6) attesa = 1500;
+  if(immediata) attesa = 250;
+  playerText.textContent = "🔄 RICONNESSIONE...";
+  logDebug("Riconnessione in " + attesa + "ms (tentativo " + tentativiRiconnessione + ")");
   timeoutRiconnessione = setTimeout(()=> avviaStream(true), attesa);
 }
 
@@ -135,6 +140,7 @@ function fermaStream(){
   clearTimeout(timeoutRiconnessione);
   clearTimeout(timeoutBuffer);
   tentativiRiconnessione = 0;
+  staRiconnessione = false;
   audioEl.pause();
   audioEl.removeAttribute('src');
   audioEl.load();
@@ -153,24 +159,37 @@ function togglePlay(){
   }
 }
 
-// FIX 1 - SE CADE, RICONNETTI DA SOLO, NON FERMARTI
+window.addEventListener('online', ()=>{
+  if(vuoleAscoltare){
+    logDebug("Rete tornata - riparto subito!");
+    avviaStream(true);
+  }
+});
+
 audioEl.addEventListener('error', ()=>{
-  logDebug("ERRORE STREAM - riconnetto...");
-  if(vuoleAscoltare){ inRiproduzione = false; programmaRiconnessione(); }
+  logDebug("ERRORE - riprovo subito...");
+  if(vuoleAscoltare){
+    inRiproduzione = false;
+    audioEl.play().catch(()=>{});
+    setTimeout(()=>{
+      if(vuoleAscoltare && audioEl.paused) programmaRiconnessione(true);
+    }, 600);
+  }
 });
 audioEl.addEventListener('stalled', ()=>{
-  logDebug("Stream in stallo...");
   if(vuoleAscoltare){
     clearTimeout(timeoutBuffer);
-    timeoutBuffer = setTimeout(()=>{ if(vuoleAscoltare && audioEl.paused){ programmaRiconnessione(); } }, 5000);
+    timeoutBuffer = setTimeout(()=>{
+      if(vuoleAscoltare && audioEl.paused) programmaRiconnessione(true);
+    }, 2000);
   }
 });
 audioEl.addEventListener('ended', ()=>{
-  logDebug("Stream finito - riconnetto...");
-  if(vuoleAscoltare) programmaRiconnessione();
+  if(vuoleAscoltare) programmaRiconnessione(true);
 });
 audioEl.addEventListener('playing', ()=>{
   tentativiRiconnessione = 0;
+  staRiconnessione = false;
   clearTimeout(timeoutBuffer);
   inRiproduzione = true;
   playBtn.textContent = "⏸️";
@@ -179,33 +198,29 @@ audioEl.addEventListener('playing', ()=>{
 });
 audioEl.addEventListener('waiting', ()=>{
   playerText.textContent = "⏳ CARICAMENTO...";
-  logDebug("Caricamento buffer...");
-  // Se resta in waiting più di 8 secondi, è morto -> riconnetti
   clearTimeout(timeoutBuffer);
   timeoutBuffer = setTimeout(()=>{
     if(vuoleAscoltare && audioEl.paused){
-      logDebug("Buffer bloccato >8s - riconnetto");
-      programmaRiconnessione();
+      programmaRiconnessione(true);
     }
-  }, 8000);
+  }, 2500);
 });
 
-// WATCHDOG: ogni 3s controlla se dovrebbe suonare ma è in pausa
+// WATCHDOG VELOCE ogni 800ms
 setInterval(()=>{
-  if(vuoleAscoltare && audioEl.paused && !audioEl.ended && !timeoutRiconnessione){
-    logDebug("Watchdog: doveva suonare ma è in pausa, riprovo...");
+  if(vuoleAscoltare && audioEl.paused && !audioEl.ended && !staRiconnessione){
+    logDebug("Watchdog: in pausa, riparto subito...");
     avviaStream(true);
   }
-}, 3000);
+}, 800);
 
-// Se torni sulla tab dopo averla lasciata, riprova
 document.addEventListener('visibilitychange', ()=>{
   if(!document.hidden && vuoleAscoltare && audioEl.paused){
     avviaStream(true);
   }
 });
 
-// FIX 2 - ASCOLTATORI: cerca in TUTTI i posti dove AzuraCast li mette
+// === ASCOLTATORI FIX ===
 function estraiAscoltatori(d){
   if(!d) return null;
   if(d.listeners && typeof d.listeners.current === 'number') return d.listeners.current;
@@ -223,7 +238,6 @@ async function aggiornaNowPlaying(){
     let titoloTrovato = "";
     let ascoltatoriTrovati = null;
 
-    // 1. API AzuraCast
     try{
       let resLive = await fetch(NOWPLAYING_API + "?t=" + Date.now(), { cache: 'no-store' });
       if(resLive.ok){
@@ -239,21 +253,18 @@ async function aggiornaNowPlaying(){
           }
           ascoltatoriTrovati = estraiAscoltatori(d);
           if(ascoltatoriTrovati === null && d.station){
-            // Alcune versioni AzuraCast: station -> listeners
             ascoltatoriTrovati = estraiAscoltatori(d.station);
           }
         }
       }
     }catch(eLive){ console.log("API non risponde", eLive); }
 
-    // 2. Fallback Icecast - FIX 2: cerca il mount giusto, non source[0]
     try{
       let res = await fetch(STATUS_URL + "?t=" + Date.now(), { cache: 'no-store' });
       let data = await res.json();
       let s = data.icestats && data.icestats.source;
       if(s){
         if(!Array.isArray(s)) s = [s];
-        // Trova il mount radio_samax / radio.mp3, altrimenti prendi il primo con listeners
         let scelto = s.find(x => (x.listenurl||'').includes('radio_samax') || (x.listenurl||'').includes('radio.mp3')) || s[0];
         if(scelto){
           if(!titoloTrovato) titoloTrovato = scelto.title || scelto.server_name || "Radio Samax";
@@ -265,7 +276,6 @@ async function aggiornaNowPlaying(){
     }catch(eIce){}
 
     if(titoloTrovato){ document.getElementById('npTitle').textContent = "🎵 " + titoloTrovato; ultimoTitoloStream = titoloTrovato; }
-    // FIX 2: mostra anche 0, non lasciare --
     if(ascoltatoriTrovati !== null && !isNaN(ascoltatoriTrovati)){
       document.getElementById('npListeners').textContent = "👥 Ascoltatori ora: " + ascoltatoriTrovati + " / 10.000";
     } else {
