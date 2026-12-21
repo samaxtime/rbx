@@ -54,7 +54,7 @@
     <div id="count-label" class="count-label">⏳ tra</div>
     <div id="dettaglio" style="font-size:13px;color:#ffcc00;margin-top:8px;font-weight:700"></div>
   </div>
-  <audio id="radioAudio" preload="none" playsinline crossorigin="anonymous"></audio>
+  <audio id="radioAudio" preload="auto" playsinline crossorigin="anonymous"></audio>
 </div>
 
 <div class="nowplaying">
@@ -81,6 +81,11 @@ const NOWPLAYING_API = "https://stream.radiostationsnetwork.com/api/nowplaying/r
 let isLiveMixxx = false;
 let ultimoTitoloStream = "";
 let inRiproduzione = false;
+let vuoleAscoltare = false; // FIX 1: l'utente vuole ascoltare, anche se cade la connessione
+let tentativiRiconnessione = 0;
+let timeoutRiconnessione = null;
+let timeoutBuffer = null;
+
 const audioEl = document.getElementById('radioAudio');
 const playBtn = document.getElementById('playBtn');
 const playerText = document.getElementById('playerText');
@@ -88,32 +93,139 @@ const debugBox = document.getElementById('debugBox');
 
 function logDebug(msg){ debugBox.textContent = "Stato player: " + msg + " | " + new Date().toLocaleTimeString('it-IT'); }
 
+// FIX 1 - FUNZIONE UNICA PER AVVIARE / RIAVVIARE
+function avviaStream(isReconnect = false){
+  clearTimeout(timeoutRiconnessione);
+  clearTimeout(timeoutBuffer);
+  // Cache-busting: evita che il browser ripeschi una connessione morta
+  const urlConCacheBuster = STREAM_URL + (STREAM_URL.includes('?') ? '&' : '?') + 't=' + Date.now();
+  audioEl.src = urlConCacheBuster;
+  audioEl.volume = 1.0;
+  audioEl.muted = false;
+  playerText.textContent = isReconnect ? "🔄 RICONNESSIONE..." : "⏳ CONNESSIONE...";
+  playBtn.textContent = "⏳";
+  logDebug(isReconnect ? "Riconnessione tentativo " + tentativiRiconnessione + "..." : "Connessione a RSN...");
+  audioEl.play().then(()=>{
+    tentativiRiconnessione = 0;
+    inRiproduzione = true;
+    playBtn.textContent = "⏸️";
+    playerText.textContent = "🔴 STAI ASCOLTANDO RADIO SAMAX";
+    logDebug("IN RIPRODUZIONE ✅ via RSN");
+  }).catch((e)=>{
+    // Se è l'utente che ha premuto Play, il browser a volte blocca. Se è riconnessione, riprova.
+    logDebug("Play bloccato / in attesa: " + e.message);
+    if(vuoleAscoltare) programmaRiconnessione();
+  });
+}
+
+function programmaRiconnessione(){
+  if(!vuoleAscoltare) return;
+  clearTimeout(timeoutRiconnessione);
+  tentativiRiconnessione++;
+  // Backoff: 1s, 2s, 4s, max 5s - non martella il server
+  const attesa = Math.min(1000 * Math.pow(2, tentativiRiconnessione - 1), 5000);
+  playerText.textContent = "🔄 RICONNESSIONE IN " + (attesa/1000) + "s...";
+  logDebug("Riconnessione tra " + attesa + "ms (tentativo " + tentativiRiconnessione + ")");
+  timeoutRiconnessione = setTimeout(()=> avviaStream(true), attesa);
+}
+
+function fermaStream(){
+  vuoleAscoltare = false;
+  inRiproduzione = false;
+  clearTimeout(timeoutRiconnessione);
+  clearTimeout(timeoutBuffer);
+  tentativiRiconnessione = 0;
+  audioEl.pause();
+  audioEl.removeAttribute('src');
+  audioEl.load();
+  playBtn.textContent = "▶️";
+  playerText.textContent = "▶️ PREMI PLAY PER ASCOLTARE";
+  logDebug("Pausa");
+}
+
 function togglePlay(){
-  if(!inRiproduzione){
-    logDebug("Connessione a RSN...");
-    playerText.textContent = "⏳ CONNESSIONE..."; playBtn.textContent = "⏳";
-    audioEl.pause(); audioEl.src = STREAM_URL; audioEl.volume = 1.0; audioEl.muted = false;
-    audioEl.play().then(()=>{ inRiproduzione=true; playBtn.textContent="⏸️"; playerText.textContent="🔴 STAI ASCOLTANDO RADIO SAMAX"; logDebug("IN RIPRODUZIONE ✅ via RSN"); })
-    .catch((e)=>{ inRiproduzione=false; playBtn.textContent="▶️"; playerText.textContent="⚠️ PREMI ANCORA PLAY"; logDebug("Bloccato: "+e.message); });
+  if(!vuoleAscoltare){
+    vuoleAscoltare = true;
+    tentativiRiconnessione = 0;
+    avviaStream(false);
   } else {
-    audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load();
-    inRiproduzione=false; playBtn.textContent="▶️"; playerText.textContent="▶️ PREMI PLAY PER ASCOLTARE"; logDebug("Pausa");
+    fermaStream();
   }
 }
-audioEl.addEventListener('error', ()=>{ logDebug("ERRORE STREAM"); if(inRiproduzione){ playerText.textContent="⚠️ STREAM INTERROTTO"; inRiproduzione=false; playBtn.textContent="▶️"; }});
-audioEl.addEventListener('playing', ()=>{ inRiproduzione=true; playBtn.textContent="⏸️"; playerText.textContent="🔴 STAI ASCOLTANDO RADIO SAMAX"; logDebug("IN RIPRODUZIONE ✅"); });
-audioEl.addEventListener('waiting', ()=>{ playerText.textContent="⏳ CARICAMENTO..."; logDebug("Caricamento buffer..."); });
 
-// ✅ FIX TEST SUPERATO - Controllo LIVE da AzuraCast, con tutti i modi possibili
+// FIX 1 - SE CADE, RICONNETTI DA SOLO, NON FERMARTI
+audioEl.addEventListener('error', ()=>{
+  logDebug("ERRORE STREAM - riconnetto...");
+  if(vuoleAscoltare){ inRiproduzione = false; programmaRiconnessione(); }
+});
+audioEl.addEventListener('stalled', ()=>{
+  logDebug("Stream in stallo...");
+  if(vuoleAscoltare){
+    clearTimeout(timeoutBuffer);
+    timeoutBuffer = setTimeout(()=>{ if(vuoleAscoltare && audioEl.paused){ programmaRiconnessione(); } }, 5000);
+  }
+});
+audioEl.addEventListener('ended', ()=>{
+  logDebug("Stream finito - riconnetto...");
+  if(vuoleAscoltare) programmaRiconnessione();
+});
+audioEl.addEventListener('playing', ()=>{
+  tentativiRiconnessione = 0;
+  clearTimeout(timeoutBuffer);
+  inRiproduzione = true;
+  playBtn.textContent = "⏸️";
+  playerText.textContent = "🔴 STAI ASCOLTANDO RADIO SAMAX";
+  logDebug("IN RIPRODUZIONE ✅");
+});
+audioEl.addEventListener('waiting', ()=>{
+  playerText.textContent = "⏳ CARICAMENTO...";
+  logDebug("Caricamento buffer...");
+  // Se resta in waiting più di 8 secondi, è morto -> riconnetti
+  clearTimeout(timeoutBuffer);
+  timeoutBuffer = setTimeout(()=>{
+    if(vuoleAscoltare && audioEl.paused){
+      logDebug("Buffer bloccato >8s - riconnetto");
+      programmaRiconnessione();
+    }
+  }, 8000);
+});
+
+// WATCHDOG: ogni 3s controlla se dovrebbe suonare ma è in pausa
+setInterval(()=>{
+  if(vuoleAscoltare && audioEl.paused && !audioEl.ended && !timeoutRiconnessione){
+    logDebug("Watchdog: doveva suonare ma è in pausa, riprovo...");
+    avviaStream(true);
+  }
+}, 3000);
+
+// Se torni sulla tab dopo averla lasciata, riprova
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden && vuoleAscoltare && audioEl.paused){
+    avviaStream(true);
+  }
+});
+
+// FIX 2 - ASCOLTATORI: cerca in TUTTI i posti dove AzuraCast li mette
+function estraiAscoltatori(d){
+  if(!d) return null;
+  if(d.listeners && typeof d.listeners.current === 'number') return d.listeners.current;
+  if(d.listeners && typeof d.listeners.total === 'number') return d.listeners.total;
+  if(typeof d.listeners === 'number') return d.listeners;
+  if(d.station && d.station.listeners) return d.station.listeners;
+  if(d.now_playing && typeof d.now_playing.listeners === 'number') return d.now_playing.listeners;
+  if(typeof d.current_listeners === 'number') return d.current_listeners;
+  return null;
+}
+
 async function aggiornaNowPlaying(){
   try{
     let trovatoLive = null;
     let titoloTrovato = "";
     let ascoltatoriTrovati = null;
 
-    // 1. API AzuraCast - quella del test
+    // 1. API AzuraCast
     try{
-      let resLive = await fetch(NOWPLAYING_API + "?t=" + Date.now());
+      let resLive = await fetch(NOWPLAYING_API + "?t=" + Date.now(), { cache: 'no-store' });
       if(resLive.ok){
         let d = await resLive.json();
         if(Array.isArray(d)) d = d[0];
@@ -125,27 +237,40 @@ async function aggiornaNowPlaying(){
             let t = (s.artist ? s.artist + " - " : "") + (s.title || "");
             if(t) titoloTrovato = t;
           }
-          if(d.listeners && typeof d.listeners.current !== "undefined") ascoltatoriTrovati = d.listeners.current;
+          ascoltatoriTrovati = estraiAscoltatori(d);
+          if(ascoltatoriTrovati === null && d.station){
+            // Alcune versioni AzuraCast: station -> listeners
+            ascoltatoriTrovati = estraiAscoltatori(d.station);
+          }
         }
       }
     }catch(eLive){ console.log("API non risponde", eLive); }
 
-    // 2. Fallback Icecast
+    // 2. Fallback Icecast - FIX 2: cerca il mount giusto, non source[0]
     try{
-      let res = await fetch(STATUS_URL + "?t=" + Date.now());
+      let res = await fetch(STATUS_URL + "?t=" + Date.now(), { cache: 'no-store' });
       let data = await res.json();
       let s = data.icestats && data.icestats.source;
-      if(Array.isArray(s)) s = s[0];
       if(s){
-        if(!titoloTrovato) titoloTrovato = s.title || s.server_name || "Radio Samax";
-        if(ascoltatoriTrovati === null) ascoltatoriTrovati = s.listeners;
-        document.getElementById('npSource').textContent = "Sorgente: " + (s.server_name || "RSN AzuraCast") + " • " + (s.bitrate || "320") + " kbps";
-        if(s.is_live === true) trovatoLive = true;
+        if(!Array.isArray(s)) s = [s];
+        // Trova il mount radio_samax / radio.mp3, altrimenti prendi il primo con listeners
+        let scelto = s.find(x => (x.listenurl||'').includes('radio_samax') || (x.listenurl||'').includes('radio.mp3')) || s[0];
+        if(scelto){
+          if(!titoloTrovato) titoloTrovato = scelto.title || scelto.server_name || "Radio Samax";
+          if(ascoltatoriTrovati === null && typeof scelto.listeners === 'number') ascoltatoriTrovati = scelto.listeners;
+          document.getElementById('npSource').textContent = "Sorgente: " + (scelto.server_name || "RSN AzuraCast") + " • " + (scelto.bitrate || "320") + " kbps";
+          if(scelto.is_live === true) trovatoLive = true;
+        }
       }
     }catch(eIce){}
 
     if(titoloTrovato){ document.getElementById('npTitle').textContent = "🎵 " + titoloTrovato; ultimoTitoloStream = titoloTrovato; }
-    if(ascoltatoriTrovati !== null) document.getElementById('npListeners').textContent = "👥 Ascoltatori ora: " + ascoltatoriTrovati + " / 10.000";
+    // FIX 2: mostra anche 0, non lasciare --
+    if(ascoltatoriTrovati !== null && !isNaN(ascoltatoriTrovati)){
+      document.getElementById('npListeners').textContent = "👥 Ascoltatori ora: " + ascoltatoriTrovati + " / 10.000";
+    } else {
+      document.getElementById('npListeners').textContent = "👥 Ascoltatori: -- (in attesa dati AzuraCast)";
+    }
     if(trovatoLive !== null) isLiveMixxx = trovatoLive;
 
     let statoEl = document.getElementById('stato');
@@ -164,7 +289,7 @@ async function aggiornaNowPlaying(){
   }catch(e){ console.log("Errore controllo live:", e); }
 }
 aggiornaNowPlaying();
-setInterval(aggiornaNowPlaying, 2000);
+setInterval(aggiornaNowPlaying, 5000);
 
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1ctJ-v_F97KUQj0ZKeawqdMzsSqdfd31y3zh-t1qIQsM/export?format=csv";
 const MESI_ITA = {'gennaio':0,'febbraio':1,'marzo':2,'aprile':3,'maggio':4,'giugno':5,'luglio':6,'agosto':7,'settembre':8,'ottobre':9,'novembre':10,'dicembre':11,'gen':0,'feb':1,'mar':2,'apr':3,'mag':4,'giu':5,'lug':6,'ago':7,'set':8,'ott':9,'nov':10,'dic':11};
@@ -251,8 +376,6 @@ function aggiorna(){
   let countEl = document.getElementById('countdown');
   let labelEl = document.getElementById('count-label');
   let detEl = document.getElementById('dettaglio');
-
-  // ✅ FIX VERO: Se Mixxx è acceso, IN ONDA sempre - anche senza programma nel foglio
   if(isLiveMixxx){
     if(inOndaOrario){
       titoloEl.textContent = "🔴 " + inOndaOrario.titolo;
@@ -286,7 +409,7 @@ function aggiorna(){
 }
 carica();
 setInterval(aggiorna, 1000);
-setInterval(carica, 2000);
+setInterval(carica, 10000);
 </script>
 </body>
 </html>
