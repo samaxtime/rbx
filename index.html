@@ -23,7 +23,7 @@
   .badge{display:inline-block;margin:18px 0;padding:9px 18px;border-radius:999px;font-weight:800;font-size:13px}
   .attesa{background:#ffcc00;color:#000}
   .online{background:#00c853;color:#fff}
-  /* SOLO PLAYER NUOVO */
+  /* PLAYER NUOVO */
   .player-card{background:linear-gradient(180deg,#221111,#1a1a1a);border:2px solid #ff1e1e;border-radius:22px;max-width:520px;margin:18px 0;padding:24px;text-align:center;box-shadow:0 0 30px rgba(255,30,30,.35)}
   .playBtn{background:#ff1e1e;color:#fff;border:0;width:110px;height:110px;border-radius:50%;font-size:42px;cursor:pointer;box-shadow:0 0 25px #ff1e1e}
   .playBtn:active{transform:scale(.95)}
@@ -39,7 +39,7 @@
   .nowplaying span{color:#ccc;font-size:13px;display:block;margin-top:4px}
   .listeners{color:#00e676!important;font-weight:800!important}
   .debug{max-width:520px;background:#111;border:1px solid #333;border-radius:10px;padding:10px;font-size:12px;color:#aaa;word-break:break-all}
-  /* PALINSESTO */
+  /* PALINSESTO VERO - SOLO DA FOGLIO */
   .palinsesto{max-width:520px;background:#111;border:1px solid #333;border-radius:20px;padding:18px;margin-top:20px}
   .palinsesto h2{font-size:21px}
   .palinsesto p.sub{color:#aaa;font-size:13px;margin:6px 0 12px}
@@ -70,17 +70,15 @@
 
   <div id="stato" class="badge attesa">● IN ATTESA DELLA DIRETTA</div>
 
-  <!-- SOLO PLAYER NUOVO - RSN -->
+  <!-- PLAYER NUOVO RSN -->
   <div class="player-card" id="ascolta">
     <button id="playBtn" class="playBtn" onclick="togglePlay()">▶️</button>
     <div id="playerText" class="player-text">▶️ PREMI PLAY PER ASCOLTARE</div>
-
     <div class="vol-row">
       <button id="muteBtn" onclick="toggleMute()">🔊</button>
       <input type="range" id="vol" min="0" max="100" value="70" oninput="cambiaVolume(this.value)">
       <span>Volume</span>
     </div>
-
     <div class="countdown-box">
       <div id="count-titolo" style="font-weight:800;font-size:14px"></div>
       <div id="countdown" class="countdown">--:--:--</div>
@@ -99,16 +97,16 @@
 
   <div id="debugBox" class="debug">Stato player: pronto. Premi Play.</div>
 
-  <!-- PALINSESTO DA FOGLIO EXCEL ONLINE -->
+  <!-- PALINSESTO VERO - SOLO DA FOGLIO GOOGLE -->
   <div class="palinsesto" id="palinsesto">
     <h2>📅 Palinsesto</h2>
-    <p class="sub">Dal foglio Excel online • si aggiorna ogni 10 secondi</p>
+    <p class="sub">Dal foglio Google online • si aggiorna ogni 10 secondi</p>
     <div class="filtri">
       <button id="f-tutti" class="active" onclick="setFiltro('tutti')">Tutti</button>
       <button id="f-oggi" onclick="setFiltro('oggi')">Oggi</button>
       <button id="f-prossimi" onclick="setFiltro('prossimi')">Prossimi</button>
     </div>
-    <div id="lista">Caricamento palinsesto...</div>
+    <div id="lista">Caricamento palinsesto dal foglio...</div>
     <div id="palinsestoInfo" style="font-size:12px;color:#666;margin-top:10px"></div>
   </div>
 </section>
@@ -145,7 +143,6 @@ audio.addEventListener('playing',()=>{ playBtn.textContent="⏸️"; playerText.
 audio.addEventListener('waiting',()=>{ playerText.textContent="⏳ CARICAMENTO..."; });
 setInterval(()=>{ if(vuoleAscoltare && audio.paused && !audio.ended && !staRiconnessione) avviaStream(true); },800);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && vuoleAscoltare && audio.paused) avviaStream(true); });
-
 function estraiAscoltatori(d){ if(!d) return null; if(d.listeners && typeof d.listeners.current==='number') return d.listeners.current; if(typeof d.listeners==='number') return d.listeners; if(d.station && d.station.listeners) return d.station.listeners; return null; }
 async function aggiornaNowPlaying(){
   try{
@@ -161,6 +158,7 @@ async function aggiornaNowPlaying(){
 }
 aggiornaNowPlaying(); setInterval(aggiornaNowPlaying,5000);
 
+// === PALINSESTO VERO - SOLO DA FOGLIO GOOGLE ===
 const SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/1ctJ-v_F97KUQj0ZKeawqdMzsSqdfd31y3zh-t1qIQsM/export?format=csv";
 const MESI={'gennaio':0,'febbraio':1,'marzo':2,'aprile':3,'maggio':4,'giugno':5,'luglio':6,'agosto':7,'settembre':8,'ottobre':9,'novembre':10,'dicembre':11,'gen':0,'feb':1,'mar':2,'apr':3,'mag':4,'giu':5,'lug':6,'ago':7,'set':8,'ott':9,'nov':10,'dic':11};
 let programmi=[], backup=[], filtro='tutti', ultimoHash="";
@@ -168,12 +166,39 @@ function setFiltro(f){ filtro=f; document.querySelectorAll('.filtri button').for
 function parseDataOra(ds,os){ if(!ds) return null; ds=String(ds).trim().toLowerCase(); os=String(os||"00:00").trim(); let g,m,a; let mm=ds.match(/(\d{1,2})\s+([a-zà]+)\s+(\d{4})/); if(mm){ g=parseInt(mm[1]); m=MESI[mm[2]]; a=parseInt(mm[3]); } else if(ds.includes('/')){ let p=ds.split('/'); g=parseInt(p[0]); m=parseInt(p[1])-1; a=parseInt(p[2]); } else if(ds.includes('-')){ let p=ds.split('-'); if(p[0].length===4){ a=parseInt(p[0]); m=parseInt(p[1])-1; g=parseInt(p[2]); } else { g=parseInt(p[0]); m=parseInt(p[1])-1; a=parseInt(p[2]); } } else return null; if(m===undefined||isNaN(g)||isNaN(a)) return null; let o=os.match(/(\d{1,2})[:.](\d{2})/); return new Date(a,m,g,o?parseInt(o[1]):0,o?parseInt(o[2]):0,0); }
 function formatCountdown(ms){ if(ms<0) ms=0; let tot=Math.floor(ms/1000); let h=Math.floor(tot/3600); let min=Math.floor((tot%3600)/60); let sec=tot%60; return String(h).padStart(2,'0')+":"+String(min).padStart(2,'0')+":"+String(sec).padStart(2,'0'); }
 function parseCSV(t){ let righe=[],riga=[],campo='',q=false; for(let i=0;i<t.length;i++){ let c=t[i]; if(c==='"'){ if(q && t[i+1]==='"'){ campo+='"'; i++; } else q=!q; } else if(c===',' && !q){ riga.push(campo); campo=''; } else if((c==='\n'||c==='\r') && !q){ if(campo!==''||riga.length>0){ riga.push(campo); righe.push(riga); riga=[]; campo=''; } if(c==='\r' && t[i+1]==='\n') i++; } else campo+=c; } if(campo!==''||riga.length>0){ riga.push(campo); righe.push(riga); } return righe; }
-async function carica(){ try{ let res=await fetch(SHEET_CSV_URL+"&t="+Date.now()); let text=await res.text(); let hash=text.length+"_"+text; if(hash===ultimoHash) return; ultimoHash=hash; let righe=parseCSV(text); let nuovi=[]; for(let i=1;i<righe.length;i++){ let r=righe[i]; if(!r[0]||!r[2]||!r[3]) continue; let d=parseDataOra(r[3],r[2]); if(!d) continue; nuovi.push({titolo:r[0],desc:r[1]||'',ora:r[2],data:r[3],[STRIPPED] } if(nuovi.length>0){ programmi=nuovi; backup=nuovi; programmi.sort((a,b)=>a.quando-b.quando); mostraLista(); document.getElementById('palinsestoInfo').textContent="Ultimo aggiornamento: "+new Date().toLocaleTimeString('it-IT')+" • "+programmi.length+" programmi"; } }catch(e){ if(backup.length>0) programmi=backup; } }
+async function carica(){
+  try{
+    let res=await fetch(SHEET_CSV_URL+"&t="+Date.now());
+    let text=await res.text();
+    let hash=text.length+"_"+text;
+    if(hash===ultimoHash) return;
+    ultimoHash=hash;
+    let righe=parseCSV(text);
+    let nuovi=[];
+    for(let i=1;i<righe.length;i++){
+      let r=righe[i];
+      if(!r[0]||!r[2]||!r[3]) continue;
+      let d=parseDataOra(r[3],r[2]);
+      if(!d) continue;
+      nuovi.push({titolo:r[0],desc:r[1]||'',ora:r[2],data:r[3],[STRIPPED] }
+    }
+    if(nuovi.length>0){
+      programmi=nuovi; backup=nuovi; programmi.sort((a,b)=>a.quando-b.quando);
+      mostraLista();
+      document.getElementById('palinsestoInfo').textContent="Ultimo aggiornamento: "+new Date().toLocaleTimeString('it-IT')+" • "+programmi.length+" programmi veri dal foglio";
+    } else {
+      document.getElementById('lista').innerHTML="<div style='color:#aaa'>Nessun programma nel foglio. Aggiungi una riga nel Google Sheet.</div>";
+    }
+  }catch(e){
+    if(backup.length>0) programmi=backup;
+    else document.getElementById('lista').innerHTML="<div style='color:#ff5555'>Errore caricamento foglio. Controlla che sia 'Chiunque con il link'.</div>";
+  }
+}
 function mostraLista(){
   let ora=new Date();
   let filtrati=programmi.filter(p=>{ if(filtro==='oggi') return p.quando.toDateString()===ora.toDateString(); if(filtro==='prossimi') return p.quando>=ora; return true; });
   if(filtro==='tutti') filtrati=programmi.filter(p=>p.quando>=new Date(ora.getTime()-24*60*60*1000));
-  if(filtrati.length===0){ document.getElementById('lista').innerHTML="<div style='color:#aaa'>Nessun programma.</div>"; return; }
+  if(filtrati.length===0){ document.getElementById('lista').innerHTML="<div style='color:#aaa'>Nessun programma in questo filtro.</div>"; return; }
   let html="";
   filtrati.forEach(p=>{ let diff=p.quando-ora; let classe=""; let tag=""; if(diff<=0 && diff>-4*60*60*1000){ classe=" in-onda"; tag=" <b style='color:#00e676;font-size:12px'>● IN ONDA</b>"; } else if(diff>0 && p===filtrati.find(x=>x.quando>ora)){ classe=" prossimo"; tag=" <b style='color:#ffcc00;font-size:12px'>PROSSIMO</b>"; } html+=`<div class="prog-item${classe}"><div class="ora">🕒 ${p.ora} • 📅 ${p.data}${tag}</div><b>${p.titolo}</b><span>${p.desc}</span></div>`; });
   document.getElementById('lista').innerHTML=html;
