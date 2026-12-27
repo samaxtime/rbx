@@ -3,260 +3,423 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Radio Samax — radio amatoriale da Porto Azzurro, Isola d'Elba</title>
-<meta name="description" content="Radio Samax trasmette dall'Isola d'Elba con DJ Samax: ascolta la diretta, scopri il palinsesto della settimana, manda una dedica.">
+<title>RADIO SAMAX - In Diretta</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',Arial,Helvetica,sans-serif}
-  body{background:#0b0f1e;color:#fff}
-  a{color:inherit;text-decoration:none}
-  .rs-container{max-width:1100px;margin:0 auto;padding:0 20px}
-  .rs-header{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(0,0,0,.65);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.1)}
-  .rs-header-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
-  .rs-brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px}
-  .rs-brand-mark{width:36px;height:36px;background:#ff5a2a;border-radius:10px;display:flex;align-items:center;justify-content:center}
-  .rs-nav{display:flex;gap:22px;align-items:center}
-  .rs-nav-link{opacity:.8;font-size:15px}
-  .rs-nav-link.is-active{color:#ff9a3d;font-weight:800;opacity:1}
-  .rs-btn{display:inline-flex;align-items:center;gap:8px;background:#ff1e1e;color:#fff;padding:11px 20px;border-radius:999px;font-weight:800;border:0;cursor:pointer;font-size:15px}
-  .rs-btn-outline{background:transparent;border:1px solid #fff}
-  .rs-btn-lg{padding:14px 24px}
-  .rs-menu-toggle{display:none;background:none;border:0;color:#fff;font-size:22px}
-  .rs-hero{padding:110px 0 40px;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(5,8,20,.95)),url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600') center/cover}
-  .rs-hero-inner{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
-  .rs-kicker{color:#ff6b3d;font-size:12px;letter-spacing:2px;font-weight:800;text-transform:uppercase}
-  .live-dot{width:10px;height:10px;background:#ff3b30;border-radius:50%;display:inline-block;margin-right:6px;animation:blink 1s infinite}
-  @keyframes blink{50%{opacity:.2}}
-  .rs-hero-title{font-size:clamp(48px,7vw,72px);line-height:.95;font-weight:900}
-  .rs-hero-title span{color:#ffb347}
-  .rs-hero-lead{margin-top:16px;line-height:1.6;color:#e8e8e8;max-width:520px}
-  .rs-hero-actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
-  .rs-hero-facts{display:flex;gap:18px;margin-top:22px;list-style:none;flex-wrap:wrap;font-size:13px;color:#ddd}
-  .rs-hero-frame{position:relative;border-radius:22px;overflow:hidden;height:360px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-  .rs-hero-frame img{width:100%;height:100%;object-fit:cover}
-  .rs-hero-badge{position:absolute;left:16px;bottom:16px;background:rgba(0,0,0,.7);padding:10px 14px;border-radius:14px;display:flex;gap:10px;align-items:center}
-  .rs-section{padding:50px 0}
-  .rs-section-head{margin-bottom:22px}
-  .rs-section-title{font-size:32px;font-weight:900;margin:8px 0}
-  .rs-section-lead{color:#aaa;line-height:1.6;max-width:600px}
-  .badge{display:inline-block;padding:8px 16px;border-radius:999px;font-weight:800;font-size:13px;margin-bottom:12px}
-  .badge.attesa{background:#ffcc00;color:#000}
-  .badge.online{background:#00c853;color:#fff}
-  .rs-player{background:linear-gradient(180deg,#221111,#1a1a1a);border:2px solid #ff1e1e;border-radius:22px;padding:26px;display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap;box-shadow:0 0 30px rgba(255,30,30,.3)}
-  .rs-player-main{display:flex;gap:16px;align-items:center}
-  .rs-eq{display:flex;gap:4px;align-items:end;height:34px}
-  .rs-eq span{width:5px;background:#ff5a2a;border-radius:3px;animation:eq .8s infinite alternate}
-  .rs-eq span:nth-child(2){animation-delay:.2s}.rs-eq span:nth-child(3){animation-delay:.4s}.rs-eq span:nth-child(4){animation-delay:.1s}.rs-eq span:nth-child(5){animation-delay:.3s}
-  @keyframes eq{from{height:8px}to{height:32px}}
-  .rs-player-eyebrow{font-size:12px;color:#ff9a3d;font-weight:800;letter-spacing:1px}
-  .rs-player-track{font-size:19px;font-weight:900}
-  .rs-player-status{font-size:13px;color:#ffcc00;font-weight:700;margin-top:4px}
-  .rs-player-controls{display:flex;align-items:center;gap:16px}
-  .rs-play-btn{width:84px;height:84px;border-radius:50%;border:0;background:#ff1e1e;color:#fff;font-size:30px;cursor:pointer;box-shadow:0 0 25px #ff1e1e}
-  .rs-volume{display:flex;align-items:center;gap:10px}
-  .rs-icon-btn{background:#222;border:0;color:#fff;width:40px;height:40px;border-radius:50%;cursor:pointer}
-  .rs-range{accent-color:#ff1e1e;width:110px}
-  .countdown-box{background:#000;border:2px solid #ffcc00;border-radius:14px;padding:14px;text-align:center;margin-top:16px}
-  .countdown{font-size:34px;font-weight:900;color:#ffcc00}
-  .countdown.in-onda{color:#00e676}
-  .nowplaying{background:#111;border:1px solid #333;border-radius:16px;padding:16px;margin-top:16px}
-  .nowplaying b{font-size:17px}
-  .nowplaying span{color:#aaa;font-size:13px;display:block;margin-top:4px}
-  .listeners{color:#00e676!important;font-weight:800!important}
-  .debug{max-width:700px;margin:12px 0;background:#111;border:1px solid #333;border-radius:10px;padding:10px;font-size:12px;color:#aaa;word-break:break-all}
-  /* PALINSESTO VERO */
-  .palinsesto-box{background:#111;border:1px solid #333;border-radius:20px;padding:20px;margin-top:22px}
-  .filtri{display:flex;gap:8px;margin:14px 0}
-  .filtri button{flex:1;padding:10px 0;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:800;cursor:pointer}
-  .filtri button.active{background:#ff5a2a;border-color:#ff5a2a}
-  .prog-item{background:#181818;border:1px solid #222;border-radius:14px;padding:13px 14px;margin-bottom:10px}
-  .prog-item.in-onda{border-color:#00e676;background:#0f2417}
-  .prog-item.prossimo{border-color:#ffcc00;background:#241f08}
-  .prog-item b{font-size:16px}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:linear-gradient(180deg,#1a0000 0%, #0a0a0a 40%, #0a0a0a 100%);color:#fff;font-family:'Inter',Arial,Helvetica,sans-serif;text-align:center;padding:20px 12px 60px;min-height:100vh}
+  .logo{font-size:clamp(32px, 9vw, 46px);font-weight:900;letter-spacing:1px;color:#ff1e1e;text-shadow:0 0 25px #ff1e1e, 0 0 50px #ff1e1e;white-space:nowrap;display:block;width:100%;max-width:520px;margin:0 auto;line-height:1.1}
+  .logo span{color:#fff}
+  .sottotitolo{color:#ccc;margin-top:6px;font-size:14px}
+  .badge{display:inline-block;margin:18px auto;padding:9px 20px;border-radius:20px;font-weight:800;font-size:14px}
+  .offline{background:#333;color:#ff5555}
+  .online{background:#00c853;color:#fff;box-shadow:0 0 15px #00c853}
+  .attesa{background:#ffcc00;color:#000;box-shadow:0 0 15px rgba(255,204,0,.6)}
+  .prog{max-width:520px;margin:20px auto;text-align:left}
+  .prog h3{margin-bottom:10px;font-size:18px}
+  .prog-item{background:#141414;border:1px solid #222;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .prog-item b{font-size:15px}
   .prog-item span{font-size:12px;color:#aaa;display:block;margin-top:3px}
-  .prog-item .ora{font-size:13px;font-weight:800;color:#ff9a3d}
-  .rs-split{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:center}
-  .rs-portrait{border-radius:20px;overflow:hidden;height:420px}
-  .rs-portrait img{width:100%;height:100%;object-fit:cover}
-  .rs-chips{display:flex;gap:8px;list-style:none;flex-wrap:wrap;margin:16px 0}
-  .rs-chip{background:#1c1c1c;border:1px solid #333;padding:8px 12px;border-radius:999px;font-size:13px}
-  .rs-band{position:relative;border-radius:22px;overflow:hidden;min-height:420px;display:flex;align-items:center}
-  .rs-band-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .rs-band-overlay{position:absolute;inset:0;background:rgba(0,0,0,.65)}
-  .rs-band-content{position:relative;padding:34px;max-width:620px}
-  .rs-steps{list-style:none;margin:18px 0;display:grid;gap:10px}
-  .rs-step{display:flex;gap:12px;align-items:center}
-  .rs-step-num{width:34px;height:34px;background:#ff1e1e;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
-  .rs-step-title{font-weight:800;display:block}
-  .rs-step-text{color:#ccc;font-size:13px}
-  .rs-footer{border-top:1px solid #222;padding:30px 0 20px;background:#080a12}
-  .rs-footer-inner{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px}
-  .rs-footer-title{font-size:15px;margin-bottom:10px}
-  .rs-footer-col a,.rs-footer-col p{display:block;color:#aaa;font-size:14px;margin-bottom:8px;line-height:1.5}
-  .rs-footer-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#666;font-size:12px;margin-top:22px;padding-top:16px;border-top:1px solid #222}
-  @media(max-width:800px){.rs-nav{display:none}.rs-menu-toggle{display:block}.rs-hero-inner,.rs-split,.rs-footer-inner{grid-template-columns:1fr}.rs-hero-frame{height:280px}.rs-portrait{height:320px}}
+  .footer{margin-top:30px;color:#666;font-size:12px}
+  .player-card{background:linear-gradient(180deg,#221111,#1a1a1a);border:2px solid #ff1e1e;border-radius:20px;max-width:520px;margin:14px auto;padding:28px;text-align:center;box-shadow:0 0 30px rgba(255,30,30,.35)}
+  .player-btn{background:#ff1e1e;color:#fff;border:none;width:110px;height:110px;border-radius:50%;font-size:42px;cursor:pointer;box-shadow:0 0 25px #ff1e1e, 0 0 50px rgba(255,30,30,.6)}
+  .player-btn:active{transform:scale(0.95)}
+  .player-text{margin-top:14px;font-weight:800;font-size:16px}
+  .countdown-box{margin-top:18px;background:#000;border:2px solid #ffcc00;border-radius:14px;padding:12px 10px}
+  .countdown{font-size:38px;font-weight:900;color:#ffcc00;letter-spacing:2px;text-shadow:0 0 15px rgba(255,204,0,.6)}
+  .countdown.in-onda{color:#00e676;text-shadow:0 0 15px rgba(0,230,118,.6)}
+  .countdown.attesa{color:#ffcc00}
+  .count-label{color:#aaa;font-size:13px;margin-top:2px}
+  .count-titolo{font-size:14px;font-weight:800;color:#fff;margin-bottom:4px}
+  .debug{max-width:520px;margin:10px auto;background:#111;border:1px solid #333;border-radius:10px;padding:10px;font-size:12px;color:#aaa;text-align:left;word-break:break-all}
+  .nowplaying{background:#111;border:1px solid #444;border-radius:14px;max-width:520px;margin:12px auto;padding:16px;box-shadow:0 5px 20px rgba(0,0,0,.4)}
+  .nowplaying b{color:#fff;font-size:18px}
+  .nowplaying span{color:#ccc;font-size:13px;display:block;margin-top:4px}
+  .listeners{color:#00e676;font-weight:800;font-size:14px;margin-top:6px}
 </style>
 </head>
 <body>
 
-<header class="rs-header">
-  <div class="rs-container rs-header-inner">
-    <a href="#" class="rs-brand"><span class="rs-brand-mark"><i class="fa-solid fa-tower-broadcast"></i></span><span>Radio <strong>Samax</strong></span></a>
-    <nav class="rs-nav">
-      <a href="#" class="rs-nav-link is-active">Home</a>
-      <a href="#ascolta" class="rs-nav-link">Diretta</a>
-      <a href="#programmi" class="rs-nav-link">Programmi</a>
-      <a href="#samax" class="rs-nav-link">Samax</a>
-      <a href="#dediche" class="rs-nav-link">Contatti</a>
-      <a href="#ascolta" class="rs-btn"><i class="fa-solid fa-play"></i> Ascolta</a>
-    </nav>
-    <button class="rs-menu-toggle" onclick="document.getElementById('mobile-menu').style.display=document.getElementById('mobile-menu').style.display==='block'?'none':'block'"><i class="fa-solid fa-bars"></i></button>
+<div class="logo">RADIO <span>SAMAX</span></div>
+<div class="sottotitolo">🎧 La tua radio - Musica, Dirette e Tanto Altro</div>
+
+<div id="stato" class="badge attesa">● IN ATTESA DELLA DIRETTA</div>
+
+<div class="player-card">
+  <button id="playBtn" class="player-btn" onclick="togglePlay()">▶️</button>
+  <div id="playerText" class="player-text">▶️ PREMI PLAY PER ASCOLTARE</div>
+  <div class="countdown-box">
+    <div id="count-titolo" class="count-titolo"></div>
+    <div id="countdown" class="countdown">--:--:--</div>
+    <div id="count-label" class="count-label">⏳ tra</div>
+    <div id="dettaglio" style="font-size:13px;color:#ffcc00;margin-top:8px;font-weight:700"></div>
   </div>
-  <div id="mobile-menu" style="display:none;padding:0 20px 16px"><a href="#" style="display:block;padding:8px 0">Home</a><a href="#ascolta" style="display:block;padding:8px 0">Diretta</a><a href="#programmi" style="display:block;padding:8px 0">Programmi</a><a href="#samax" style="display:block;padding:8px 0">Samax</a><a href="#dediche" style="display:block;padding:8px 0">Contatti</a></div>
-</header>
+  <audio id="radioAudio" preload="auto" playsinline crossorigin="anonymous"></audio>
+</div>
 
-<main>
-  <!-- HERO - STESSO MODELLO -->
-  <section class="rs-hero">
-    <div class="rs-container rs-hero-inner">
-      <div>
-        <p class="rs-kicker"><span class="live-dot"></span> Radio amatoriale · Isola d'Elba</p>
-        <h1 class="rs-hero-title">Radio <span>Samax</span></h1>
-        <p class="rs-hero-lead">Musica scelta, dediche e voci dal mare. Samax trasmette ogni giorno da Porto Azzurro, con la consolle accesa e la finestra aperta sul golfo.</p>
-        <div class="rs-hero-actions">
-          <button type="button" class="rs-btn rs-btn-lg" data-player-toggle><i class="fa-solid fa-play" data-player-icon></i><span data-player-label>Ascolta la diretta</span></button>
-          <a href="#programmi" class="rs-btn rs-btn-outline rs-btn-lg"><i class="fa-solid fa-calendar-days"></i> Palinsesto della settimana</a>
-        </div>
-        <ul class="rs-hero-facts"><li><i class="fa-solid fa-tower-broadcast"></i> In onda 7 giorni su 7</li><li><i class="fa-solid fa-location-dot"></i> Porto Azzurro, Isola d'Elba</li><li><i class="fa-solid fa-headphones"></i> DJ Samax in console</li></ul>
-      </div>
-      <div class="rs-hero-frame">
-        <img alt="Microfono, cuffie e laptop in regia" src="https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=1200">
-        <div class="rs-hero-badge"><span class="live-dot"></span><div><p style="font-weight:800">In diretta</p><p style="font-size:13px;color:#ccc">Da Porto Azzurro, Isola d'Elba</p></div></div>
-      </div>
-    </div>
-  </section>
+<div class="nowplaying">
+  <b id="npTitle">🎵 Caricamento brano...</b>
+  <span id="npSource">Sorgente: AzuraCast RSN</span>
+  <span id="npLive" style="color:#ffcc00;font-weight:800">🎧 Sorgente: In attesa...</span>
+  <div id="npListeners" class="listeners">👥 Ascoltatori: --</div>
+</div>
 
-  <!-- PLAYER NUOVO - COLLEGATO RSN -->
-  <section id="ascolta" class="rs-section">
-    <div class="rs-container">
-      <div class="rs-section-head"><p class="rs-kicker">Ascolta</p><h2 class="rs-section-title">La diretta di Radio Samax</h2><p class="rs-section-lead">Un pulsante e sei sul molo con noi: la radio parte dal vivo, senza registrazioni e senza pubblicità.</p></div>
-      <div id="stato" class="badge attesa">● IN ATTESA DELLA DIRETTA</div>
-      <div class="rs-player">
-        <audio id="radio-stream" preload="none" playsinline crossorigin="anonymous"></audio>
-        <div class="rs-player-main">
-          <div class="rs-eq"><span></span><span></span><span></span><span></span><span></span></div>
-          <div><p class="rs-player-eyebrow">Radio Samax · Diretta</p><p class="rs-player-track">Selezione dall'Isola d'Elba</p><p class="rs-player-status" data-player-status>Pronta ad andare in onda</p></div>
-        </div>
-        <div class="rs-player-controls">
-          <button type="button" class="rs-play-btn" data-player-toggle><i class="fa-solid fa-play" data-player-icon></i></button>
-          <div class="rs-volume"><button type="button" class="rs-icon-btn" id="player-mute"><i class="fa-solid fa-volume-high" data-mute-icon></i></button><input type="range" id="player-volume" class="rs-range" min="0" max="100" value="70"></div>
-        </div>
-      </div>
-      <div class="countdown-box"><div id="count-titolo" style="font-weight:800;font-size:14px"></div><div id="countdown" class="countdown">--:--:--</div><div id="count-label" style="color:#aaa;font-size:13px">⏳ tra</div><div id="dettaglio" style="font-size:13px;color:#ffcc00;margin-top:8px;font-weight:700"></div></div>
-      <div class="nowplaying"><b id="npTitle">🎵 Caricamento brano...</b><span id="npSource">Sorgente: AzuraCast RSN</span><span id="npLive" style="color:#ffcc00;font-weight:800">🎧 Sorgente: In attesa...</span><div id="npListeners" class="listeners">👥 Ascoltatori: --</div></div>
-      <div id="debugBox" class="debug">Stato player: pronto. Premi Play.</div>
-    </div>
-  </section>
+<div id="debugBox" class="debug">Stato player: pronto. Premi Play.</div>
 
-  <!-- PROGRAMMI - SOLO VERI DA FOGLIO, NIENTE DIMOSTRATIVI -->
-  <section id="programmi" class="rs-section">
-    <div class="rs-container">
-      <div class="rs-section-head"><p class="rs-kicker">Programmi</p><h2 class="rs-section-title">Palinsesto della settimana</h2><p class="rs-section-lead">Questi sono i programmi veri di Radio Samax, letti in diretta dal foglio Google. Se Samax cambia il foglio, cambia anche qui.</p></div>
-      <div class="palinsesto-box">
-        <h2>📅 Palinsesto - dal Foglio Google Online</h2>
-        <p style="color:#aaa;font-size:13px;margin-top:6px">Si aggiorna da solo ogni 10 secondi.</p>
-        <div class="filtri"><button id="f-tutti" class="active" onclick="setFiltro('tutti')">Tutti</button><button id="f-oggi" onclick="setFiltro('oggi')">Oggi</button><button id="f-prossimi" onclick="setFiltro('prossimi')">Prossimi</button></div>
-        <div id="lista">Caricamento palinsesto dal foglio...</div>
-        <div id="palinsestoInfo" style="font-size:12px;color:#666;margin-top:10px"></div>
-      </div>
-    </div>
-  </section>
+<div class="prog">
+  <h3>📅 Prossimi Programmi</h3>
+  <div id="lista">Caricamento...</div>
+</div>
 
-  <!-- SAMAX - STESSO MODELLO -->
-  <section id="samax" class="rs-section">
-    <div class="rs-container rs-split">
-      <div class="rs-portrait"><img alt="Samax in studio" src="https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=800"></div>
-      <div><p class="rs-kicker">Il dj</p><h2 class="rs-section-title">Samax, la voce che arriva dal mare</h2><p style="line-height:1.6;color:#ddd">Cresciuto tra il porto e la fortezza di Porto Azzurro, Samax ha trasformato una vecchia radio amatoriale in una consolle sempre accesa. Conduce, sceglie i brani e risponde al telefono durante le dirette.</p><p style="line-height:1.6;color:#ddd;margin-top:10px">Dalla sua regia passano rock, cantautorato, elettronica mediterranea e i vinili polverosi che tiene in cantina da trent'anni.</p><ul class="rs-chips"><li class="rs-chip">💿 Vinili</li><li class="rs-chip">🎸 Rock italiano</li><li class="rs-chip">🌊 Elettronica mediterranea</li></ul></div>
-    </div>
-  </section>
-
-  <!-- DEDICHE - STESSO MODELLO -->
-  <section id="dediche" class="rs-section">
-    <div class="rs-container">
-      <div class="rs-band">
-        <img class="rs-band-img" alt="Tramonto Porto Azzurro" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600">
-        <div class="rs-band-overlay"></div>
-        <div class="rs-band-content">
-          <p class="rs-kicker">Dediche</p><h2 class="rs-section-title">Una canzone per chi vuoi tu</h2>
-          <p>Compleanni, anniversari, saluti a chi è partito dal porto: scrivi la dedica e Samax la legge in diretta con la musica che hai scelto.</p>
-          <ul class="rs-steps">
-            <li class="rs-step"><span class="rs-step-num">1</span><span><span class="rs-step-title">Scrivi la dedica</span><span class="rs-step-text">Nome, email e il brano che vuoi ascoltare.</span></span></li>
-            <li class="rs-step"><span class="rs-step-num">2</span><span><span class="rs-step-title">Samax la legge</span><span class="rs-step-text">Le richieste arrivano in regia durante le dirette.</span></span></li>
-            <li class="rs-step"><span class="rs-step-num">3</span><span><span class="rs-step-title">La senti in onda</span><span class="rs-step-text">Il brano scelto entra nella scaletta della giornata.</span></span></li>
-          </ul>
-          <a href="#contatti" class="rs-btn"><i class="fa-solid fa-paper-plane"></i> Manda la tua dedica</a>
-        </div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="rs-footer">
-  <div class="rs-container rs-footer-inner">
-    <div><a href="#" class="rs-brand"><span class="rs-brand-mark"><i class="fa-solid fa-tower-broadcast"></i></span><span>Radio <strong>Samax</strong></span></a><p style="color:#aaa;font-size:14px;margin-top:10px;line-height:1.6">Radio amatoriale in onda dall'Isola d'Elba. Musica, dediche e voci da Porto Azzurro con DJ Samax, tutti i giorni dell'anno.</p></div>
-    <div class="rs-footer-col"><h2 class="rs-footer-title">Il sito</h2><a href="#">Home</a><a href="#ascolta">Diretta</a><a href="#programmi">Programmi</a><a href="#samax">Samax</a><a href="#dediche">Contatti</a></div>
-    <div class="rs-footer-col"><h2 class="rs-footer-title">Dove ci trovi</h2><p>Porto Azzurro<br>Isola d'Elba, Toscana</p><a href="#dediche">Scrivi alla radio</a><a href="#ascolta">Ascolta la diretta</a></div>
-  </div>
-  <div class="rs-container rs-footer-bottom"><p>© 2026 Radio Samax · radiosamax.com</p><p>Radio amatoriale · Porto Azzurro, Isola d'Elba · <span id="orologio"></span></p></div>
-</footer>
+<div class="footer">© RADIO SAMAX - radiosamax.com<br><span id="orologio"></span></div>
 
 <script>
 const STREAM_URL = "https://stream.radiostationsnetwork.com/listen/radio_samax/radio.mp3";
 const STATUS_URL = "https://stream.radiostationsnetwork.com/listen/radio_samax/status-json.xsl";
 const NOWPLAYING_API = "https://stream.radiostationsnetwork.com/api/nowplaying/radio_samax";
-let isLiveMixxx=false, ultimoTitoloStream="", vuoleAscoltare=false, tentativi=0, timer=null, timerBuffer=null, staRiconnessione=false;
-const audioEl=document.getElementById('radio-stream'), debugBox=document.getElementById('debugBox');
-function logDebug(m){ if(debugBox) debugBox.textContent="Stato player: "+m+" | "+new Date().toLocaleTimeString('it-IT'); }
-function setUIPlaying(p){ document.querySelectorAll('[data-player-label]').forEach(e=>e.textContent=p?'In onda - Premi per pausa':'Ascolta la diretta'); document.querySelectorAll('[data-player-icon]').forEach(e=>{ e.className=p?'fa-solid fa-pause':'fa-solid fa-play'; }); document.querySelectorAll('[data-player-status]').forEach(e=>e.textContent=p?'🔴 STAI ASCOLTANDO RADIO SAMAX':'Pronta ad andare in onda'); document.querySelectorAll('[data-player-toggle]').forEach(b=>b.setAttribute('aria-pressed',p?'true':'false')); }
-function avviaStream(ric=false){ clearTimeout(timer); clearTimeout(timerBuffer); staRiconnessione=false; audioEl.src=STREAM_URL+'?t='+Date.now(); let v=document.getElementById('player-volume'); audioEl.volume=v?v.value/100:0.7; audioEl.muted=false; logDebug(ric?"Riconnessione...":"Connessione a RSN..."); audioEl.play().then(()=>{ tentativi=0; setUIPlaying(true); logDebug("IN RIPRODUZIONE ✅"); }).catch(e=>{ logDebug("Play bloccato: "+e.message); if(vuoleAscoltare) programmaRiconnessione(true); }); }
-function programmaRiconnessione(imm=false){ if(!vuoleAscoltare||staRiconnessione) return; staRiconnessione=true; clearTimeout(timer); tentativi++; let a=300; if(tentativi>3) a=800; if(tentativi>6) a=1500; if(imm) a=250; timer=setTimeout(()=>avviaStream(true),a); }
-function fermaStream(){ vuoleAscoltare=false; clearTimeout(timer); clearTimeout(timerBuffer); tentativi=0; staRiconnessione=false; audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); setUIPlaying(false); logDebug("Pausa"); }
-function togglePlay(){ if(!vuoleAscoltare){ vuoleAscoltare=true; tentativi=0; avviaStream(false); } else fermaStream(); }
-document.querySelectorAll('[data-player-toggle]').forEach(b=>b.addEventListener('click',togglePlay));
-window.addEventListener('online',()=>{ if(vuoleAscoltare) avviaStream(true); });
-audioEl.addEventListener('error',()=>{ if(vuoleAscoltare) programmaRiconnessione(true); });
-audioEl.addEventListener('ended',()=>{ if(vuoleAscoltare) programmaRiconnessione(true); });
-audioEl.addEventListener('playing',()=>{ setUIPlaying(true); logDebug("IN RIPRODUZIONE ✅"); });
-setInterval(()=>{ if(vuoleAscoltare && audioEl.paused && !audioEl.ended && !staRiconnessione) avviaStream(true); },800);
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden && vuoleAscoltare && audioEl.paused) avviaStream(true); });
-const volEl=document.getElementById('player-volume'); if(volEl) volEl.addEventListener('input',()=>{ audioEl.volume=volEl.value/100; audioEl.muted=false; });
-const muteBtn=document.getElementById('player-mute'); if(muteBtn) muteBtn.addEventListener('click',()=>{ audioEl.muted=!audioEl.muted; muteBtn.setAttribute('aria-pressed',audioEl.muted); });
-function estraiAscoltatori(d){ if(!d) return null; if(d.listeners && typeof d.listeners.current==='number') return d.listeners.current; if(typeof d.listeners==='number') return d.listeners; if(d.station && d.station.listeners) return d.station.listeners; return null; }
+
+let isLiveMixxx = false;
+let ultimoTitoloStream = "";
+let inRiproduzione = false;
+
+// === RICONNESSIONE IMMEDIATA ===
+let vuoleAscoltare = false;
+let tentativiRiconnessione = 0;
+let timeoutRiconnessione = null;
+let timeoutBuffer = null;
+let staRiconnessione = false;
+
+const audioEl = document.getElementById('radioAudio');
+const playBtn = document.getElementById('playBtn');
+const playerText = document.getElementById('playerText');
+const debugBox = document.getElementById('debugBox');
+
+function logDebug(msg){ debugBox.textContent = "Stato player: " + msg + " | " + new Date().toLocaleTimeString('it-IT'); }
+
+function avviaStream(isReconnect = false){
+  clearTimeout(timeoutRiconnessione);
+  clearTimeout(timeoutBuffer);
+  staRiconnessione = false;
+  const urlConCacheBuster = STREAM_URL + (STREAM_URL.includes('?') ? '&' : '?') + 't=' + Date.now();
+  audioEl.src = urlConCacheBuster;
+  audioEl.volume = 1.0;
+  audioEl.muted = false;
+  playerText.textContent = isReconnect ? "🔄 RICONNESSIONE..." : "⏳ CONNESSIONE...";
+  playBtn.textContent = "⏳";
+  logDebug(isReconnect ? "Riconnessione immediata..." : "Connessione a RSN...");
+  audioEl.play().then(()=>{
+    tentativiRiconnessione = 0;
+    inRiproduzione = true;
+    playBtn.textContent = "⏸️";
+    playerText.textContent = "🔴 STAI ASCOLTANDO RADIO SAMAX";
+    logDebug("IN RIPRODUZIONE ✅");
+  }).catch((e)=>{
+    logDebug("Play bloccato: " + e.message);
+    if(vuoleAscoltare) programmaRiconnessione(true);
+  });
+}
+
+function programmaRiconnessione(immediata = false){
+  if(!vuoleAscoltare) return;
+  if(staRiconnessione) return;
+  staRiconnessione = true;
+  clearTimeout(timeoutRiconnessione);
+  tentativiRiconnessione++;
+  let attesa = 300;
+  if(tentativiRiconnessione > 3) attesa = 800;
+  if(tentativiRiconnessione > 6) attesa = 1500;
+  if(immediata) attesa = 250;
+  playerText.textContent = "🔄 RICONNESSIONE...";
+  logDebug("Riconnessione in " + attesa + "ms (tentativo " + tentativiRiconnessione + ")");
+  timeoutRiconnessione = setTimeout(()=> avviaStream(true), attesa);
+}
+
+function fermaStream(){
+  vuoleAscoltare = false;
+  inRiproduzione = false;
+  clearTimeout(timeoutRiconnessione);
+  clearTimeout(timeoutBuffer);
+  tentativiRiconnessione = 0;
+  staRiconnessione = false;
+  audioEl.pause();
+  audioEl.removeAttribute('src');
+  audioEl.load();
+  playBtn.textContent = "▶️";
+  playerText.textContent = "▶️ PREMI PLAY PER ASCOLTARE";
+  logDebug("Pausa");
+}
+
+function togglePlay(){
+  if(!vuoleAscoltare){
+    vuoleAscoltare = true;
+    tentativiRiconnessione = 0;
+    avviaStream(false);
+  } else {
+    fermaStream();
+  }
+}
+
+window.addEventListener('online', ()=>{
+  if(vuoleAscoltare){
+    logDebug("Rete tornata - riparto subito!");
+    avviaStream(true);
+  }
+});
+
+audioEl.addEventListener('error', ()=>{
+  logDebug("ERRORE - riprovo subito...");
+  if(vuoleAscoltare){
+    inRiproduzione = false;
+    audioEl.play().catch(()=>{});
+    setTimeout(()=>{
+      if(vuoleAscoltare && audioEl.paused) programmaRiconnessione(true);
+    }, 600);
+  }
+});
+audioEl.addEventListener('stalled', ()=>{
+  if(vuoleAscoltare){
+    clearTimeout(timeoutBuffer);
+    timeoutBuffer = setTimeout(()=>{
+      if(vuoleAscoltare && audioEl.paused) programmaRiconnessione(true);
+    }, 2000);
+  }
+});
+audioEl.addEventListener('ended', ()=>{
+  if(vuoleAscoltare) programmaRiconnessione(true);
+});
+audioEl.addEventListener('playing', ()=>{
+  tentativiRiconnessione = 0;
+  staRiconnessione = false;
+  clearTimeout(timeoutBuffer);
+  inRiproduzione = true;
+  playBtn.textContent = "⏸️";
+  playerText.textContent = "🔴 STAI ASCOLTANDO RADIO SAMAX";
+  logDebug("IN RIPRODUZIONE ✅");
+});
+audioEl.addEventListener('waiting', ()=>{
+  playerText.textContent = "⏳ CARICAMENTO...";
+  clearTimeout(timeoutBuffer);
+  timeoutBuffer = setTimeout(()=>{
+    if(vuoleAscoltare && audioEl.paused){
+      programmaRiconnessione(true);
+    }
+  }, 2500);
+});
+
+// WATCHDOG VELOCE ogni 800ms
+setInterval(()=>{
+  if(vuoleAscoltare && audioEl.paused && !audioEl.ended && !staRiconnessione){
+    logDebug("Watchdog: in pausa, riparto subito...");
+    avviaStream(true);
+  }
+}, 800);
+
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden && vuoleAscoltare && audioEl.paused){
+    avviaStream(true);
+  }
+});
+
+// === ASCOLTATORI FIX ===
+function estraiAscoltatori(d){
+  if(!d) return null;
+  if(d.listeners && typeof d.listeners.current === 'number') return d.listeners.current;
+  if(d.listeners && typeof d.listeners.total === 'number') return d.listeners.total;
+  if(typeof d.listeners === 'number') return d.listeners;
+  if(d.station && d.station.listeners) return d.station.listeners;
+  if(d.now_playing && typeof d.now_playing.listeners === 'number') return d.now_playing.listeners;
+  if(typeof d.current_listeners === 'number') return d.current_listeners;
+  return null;
+}
+
 async function aggiornaNowPlaying(){
   try{
-    let trovatoLive=null, titolo="", ascoltatori=null;
-    try{ let r=await fetch(NOWPLAYING_API+"?t="+Date.now(),{cache:'no-store'}); if(r.ok){ let d=await r.json(); if(Array.isArray(d)) d=d[0]; if(d){ if(d.live && typeof d.live.is_live!=="undefined") trovatoLive=(d.live.is_live===true); if(d.live && d.live.streamer_name && d.live.streamer_name!=="" && !d.live.streamer_name.toLowerCase().includes("autodj")) trovatoLive=true; if(d.now_playing && d.now_playing.song){ let s=d.now_playing.song; let t=(s.artist?s.artist+" - ":"")+(s.title||""); if(t) titolo=t; } ascoltatori=estraiAscoltatori(d); } } }catch(e){}
-    try{ let res=await fetch(STATUS_URL+"?t="+Date.now(),{cache:'no-store'}); let data=await res.json(); let s=data.icestats && data.icestats.source; if(s){ if(!Array.isArray(s)) s=[s]; let scelto=s.find(x=>(x.listenurl||'').includes('radio_samax'))||s[0]; if(scelto){ if(!titolo) titolo=scelto.title||"Radio Samax"; if(ascoltatori===null && typeof scelto.listeners==='number') ascoltatori=scelto.listeners; document.getElementById('npSource').textContent="Sorgente: "+(scelto.server_name||"RSN AzuraCast")+" • "+(scelto.bitrate||"320")+" kbps"; if(scelto.is_live===true) trovatoLive=true; } } }catch(e){}
-    if(titolo){ document.getElementById('npTitle').textContent="🎵 "+titolo; ultimoTitoloStream=titolo; document.querySelectorAll('.rs-player-track').forEach(e=>{ e.textContent="🎵 "+titolo; }); }
-    document.getElementById('npListeners').textContent=(ascoltatori!==null)?"👥 Ascoltatori ora: "+ascoltatori+" / 10.000":"👥 Ascoltatori: --";
-    if(trovatoLive!==null) isLiveMixxx=trovatoLive;
-    let statoEl=document.getElementById('stato'), liveEl=document.getElementById('npLive');
-    if(isLiveMixxx){ statoEl.textContent="● IN ONDA - LIVE"; statoEl.className="badge online"; liveEl.textContent="🎙️ Sorgente: MIXXX - DJ IN DIRETTA"; liveEl.style.color="#00e676"; } else { statoEl.textContent="● IN ATTESA DELLA DIRETTA"; statoEl.className="badge attesa"; liveEl.textContent="🎧 Sorgente: DJ Pannello - In attesa della diretta"; liveEl.style.color="#ffcc00"; }
-  }catch(e){}
+    let trovatoLive = null;
+    let titoloTrovato = "";
+    let ascoltatoriTrovati = null;
+
+    try{
+      let resLive = await fetch(NOWPLAYING_API + "?t=" + Date.now(), { cache: 'no-store' });
+      if(resLive.ok){
+        let d = await resLive.json();
+        if(Array.isArray(d)) d = d[0];
+        if(d){
+          if(d.live && typeof d.live.is_live !== "undefined") trovatoLive = (d.live.is_live === true);
+          if(d.live && d.live.streamer_name && d.live.streamer_name !== "" && !d.live.streamer_name.toLowerCase().includes("autodj")) trovatoLive = true;
+          if(d.now_playing && d.now_playing.song){
+            let s = d.now_playing.song;
+            let t = (s.artist ? s.artist + " - " : "") + (s.title || "");
+            if(t) titoloTrovato = t;
+          }
+          ascoltatoriTrovati = estraiAscoltatori(d);
+          if(ascoltatoriTrovati === null && d.station){
+            ascoltatoriTrovati = estraiAscoltatori(d.station);
+          }
+        }
+      }
+    }catch(eLive){ console.log("API non risponde", eLive); }
+
+    try{
+      let res = await fetch(STATUS_URL + "?t=" + Date.now(), { cache: 'no-store' });
+      let data = await res.json();
+      let s = data.icestats && data.icestats.source;
+      if(s){
+        if(!Array.isArray(s)) s = [s];
+        let scelto = s.find(x => (x.listenurl||'').includes('radio_samax') || (x.listenurl||'').includes('radio.mp3')) || s[0];
+        if(scelto){
+          if(!titoloTrovato) titoloTrovato = scelto.title || scelto.server_name || "Radio Samax";
+          if(ascoltatoriTrovati === null && typeof scelto.listeners === 'number') ascoltatoriTrovati = scelto.listeners;
+          document.getElementById('npSource').textContent = "Sorgente: " + (scelto.server_name || "RSN AzuraCast") + " • " + (scelto.bitrate || "320") + " kbps";
+          if(scelto.is_live === true) trovatoLive = true;
+        }
+      }
+    }catch(eIce){}
+
+    if(titoloTrovato){ document.getElementById('npTitle').textContent = "🎵 " + titoloTrovato; ultimoTitoloStream = titoloTrovato; }
+    if(ascoltatoriTrovati !== null && !isNaN(ascoltatoriTrovati)){
+      document.getElementById('npListeners').textContent = "👥 Ascoltatori ora: " + ascoltatoriTrovati + " / 10.000";
+    } else {
+      document.getElementById('npListeners').textContent = "👥 Ascoltatori: -- (in attesa dati AzuraCast)";
+    }
+    if(trovatoLive !== null) isLiveMixxx = trovatoLive;
+
+    let statoEl = document.getElementById('stato');
+    let liveEl = document.getElementById('npLive');
+    if(isLiveMixxx){
+      statoEl.textContent = "● IN ONDA - LIVE";
+      statoEl.className = "badge online";
+      liveEl.textContent = "🎙️ Sorgente: MIXXX - DJ IN DIRETTA";
+      liveEl.style.color = "#00e676";
+    } else {
+      statoEl.textContent = "● IN ATTESA DELLA DIRETTA";
+      statoEl.className = "badge attesa";
+      liveEl.textContent = "🎧 Sorgente: DJ Pannello - In attesa della diretta";
+      liveEl.style.color = "#ffcc00";
+    }
+  }catch(e){ console.log("Errore controllo live:", e); }
 }
-aggiornaNowPlaying(); setInterval(aggiornaNowPlaying,5000);
-const SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/1ctJ-v_F97KUQj0ZKeawqdMzsSqdfd31y3zh-t1qIQsM/export?format=csv";
-const MESI_ITA={'gennaio':0,'febbraio':1,'marzo':2,'aprile':3,'maggio':4,'giugno':5,'luglio':6,'agosto':7,'settembre':8,'ottobre':9,'novembre':10,'dicembre':11,'gen':0,'feb':1,'mar':2,'apr':3,'mag':4,'giu':5,'lug':6,'ago':7,'set':8,'ott':9,'nov':10,'dic':11};
-let programmi=[], backup=[], filtro='tutti', ultimoHash="";
-function setFiltro(f){ filtro=f; document.querySelectorAll('.filtri button').forEach(b=>b.classList.remove('active')); document.getElementById('f-'+f).classList.add('active'); mostraLista(); }
-function parseDataOra(ds,os){ if(!ds) return null; ds=String(ds).trim().toLowerCase(); os=String(os||"00:00").trim(); let g,m,a; let mm=ds.match(/(\d{1,2})\s+([a-zà]+)\s+(\d{4})/); if(mm){ g=parseInt(mm[1]); m=MESI_ITA[mm[2]]; a=parseInt(mm[3]); } else if(ds.includes('/')){ let p=ds.split('/'); g=parseInt(p[0]); m=parseInt(p[1])-1; a=parseInt(p[2]); } else if(ds.includes('-')){ let p=ds.split('-'); if(p[0].length===4){ a=parseInt(p[0]); m=parseInt(p[1])-1; g=parseInt(p[2]); } else { g=parseInt(p[0]); m=parseInt(p[1])-1; a=parseInt(p[2]); } } else return null; if(m===undefined||isNaN(g)||isNaN(a)) return null; let o=os.match(/(\d{1,2})[:.](\d{2})/); return new Date(a,m,g,o?parseInt(o[1]):0,o?parseInt(o[2]):0,0); }
-function formatCountdown(ms){ if(ms<0) ms=0; let tot=Math.floor(ms/1000); let h=Math.floor(tot/3600); let min=Math.floor((tot%3600)/60); let sec=tot%60; return String(h).padStart(2,'0')+":"+String(min).padStart(2,'0')+":"+String(sec).padStart(2,'0'); }
-function parseCSV(t){ let righe=[],riga=[],campo='',q=false; for(let i=0;i<t.length;i++){ let c=t[i]; if(c==='"'){ if(q && t[i+1]==='"'){ campo+='"'; i++; } else q=!q; } else if(c===',' && !q){ riga.push(campo); campo=''; } else if((c==='\n'||c==='\r') && !q){ if(campo!==''||riga.length>0){ riga.push(campo); righe.push(riga); riga=[]; campo=''; } if(c==='\r' && t[i+1]==='\n') i++; } else campo+=c; } if(campo!==''||riga.length>0){ riga.push(campo); righe.push(riga); } return righe; }
-async function carica(){ try{ let res=await fetch(SHEET_CSV_URL+"&t="+Date.now()); let text=await res.text(); let hash=text.length+"_"+text; if(hash===ultimoHash) return; ultimoHash=hash; let righe=parseCSV(text); let nuovi=[]; for(let i=1;i<righe.length;i++){ let r=righe[i]; if(!r[0]||!r[2]||!r[3]) continue; let d=parseDataOra(r[3],r[2]); if(!d) continue; nuovi.push({titolo:r[0],desc:r[1]||'',ora:r[2],data:r[3],[STRIPPED] } if(nuovi.length>0){ programmi=nuovi; backup=nuovi; programmi.sort((a,b)=>a.quando-b.quando); mostraLista(); document.getElementById('palinsestoInfo').textContent="Ultimo aggiornamento: "+new Date().toLocaleTimeString('it-IT')+" • "+programmi.length+" programmi veri dal foglio"; } else { document.getElementById('lista').innerHTML="<div style='color:#aaa'>Nessun programma nel foglio. Aggiungi una riga nel Google Sheet.</div>"; } }catch(e){ if(backup.length>0) programmi=backup; else document.getElementById('lista').innerHTML="<div style='color:#ff5555'>Errore caricamento foglio. Controlla che sia 'Chiunque con il link'.</div>"; } }
-function mostraLista(){ let ora=new Date(); let filtrati=programmi.filter(p=>{ if(filtro==='oggi') return p.quando.toDateString()===ora.toDateString(); if(filtro==='prossimi') return p.quando>=ora; return true; }); if(filtro==='tutti') filtrati=programmi.filter(p=>p.quando>=new Date(ora.getTime()-24*60*60*1000)); if(filtrati.length===0){ document.getElementById('lista').innerHTML="<div style='color:#aaa'>Nessun programma in questo filtro.</div>"; return; } let html=""; filtrati.forEach(p=>{ let diff=p.quando-ora; let classe=""; let tag=""; if(diff<=0 && diff>-4*60*60*1000){ classe=" in-onda"; tag=" <b style='color:#00e676;font-size:12px'>● IN ONDA</b>"; } else if(diff>0 && p===filtrati.find(x=>x.quando>ora)){ classe=" prossimo"; tag=" <b style='color:#ffcc00;font-size:12px'>PROSSIMO</b>"; } html+=`<div class="prog-item${classe}"><div class="ora">🕒 ${p.ora} • 📅 ${p.data}${tag}</div><b>${p.titolo}</b><span>${p.desc}</span></div>`; }); document.getElementById('lista').innerHTML=html; }
-function aggiorna(){ let ora=new Date(); document.getElementById('orologio').textContent="Ora: "+ora.toLocaleTimeString('it-IT')+" - "+ora.toLocaleDateString('it-IT'); let prossimo=null, inOnda=null; for(let p of programmi){ let diff=p.quando-ora; if(diff<=0 && diff>-4*60*60*1000) inOnda=p; if(diff>0 && !prossimo) prossimo=p; } let titoloEl=document.getElementById('count-titolo'), countEl=document.getElementById('countdown'), labelEl=document.getElementById('count-label'), detEl=document.getElementById('dettaglio'); if(isLiveMixxx){ titoloEl.textContent=inOnda?"🔴 "+inOnda.titolo:"🔴 RADIO SAMAX IN DIRETTA"; countEl.textContent="IN ONDA"; countEl.className="countdown in-onda"; labelEl.textContent="Stai ascoltando ora - Mixxx in diretta"; detEl.innerHTML=inOnda?`📅 ${inOnda.data} - 🕒 ${inOnda.ora} • ${inOnda.desc}`:(ultimoTitoloStream?`🎵 ${ultimoTitoloStream}`:`🎙️ DJ in diretta con Mixxx`); } else if(inOnda){ titoloEl.textContent="🟡 "+inOnda.titolo; countEl.textContent="IN ATTESA"; countEl.className="countdown attesa"; labelEl.textContent="Orario arrivato - in attesa di Mixxx"; detEl.innerHTML=`📅 ${inOnda.data} - 🕒 ${inOnda.ora} • In attesa che il DJ entri in diretta`; } else if(prossimo){ titoloEl.textContent=prossimo.titolo; countEl.textContent=formatCountdown(prossimo.quando-ora); countEl.className="countdown"; labelEl.textContent="⏳ tra"; detEl.innerHTML=`📅 ${prossimo.data} - 🕒 ${prossimo.ora} • ${prossimo.desc}`; } else { titoloEl.textContent=""; countEl.textContent="--:--:--"; labelEl.textContent=""; detEl.innerHTML=""; } if(programmi.length>0) mostraLista(); }
-carica(); setInterval(aggiorna,1000); setInterval(carica,10000);
+aggiornaNowPlaying();
+setInterval(aggiornaNowPlaying, 5000);
+
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1ctJ-v_F97KUQj0ZKeawqdMzsSqdfd31y3zh-t1qIQsM/export?format=csv";
+const MESI_ITA = {'gennaio':0,'febbraio':1,'marzo':2,'aprile':3,'maggio':4,'giugno':5,'luglio':6,'agosto':7,'settembre':8,'ottobre':9,'novembre':10,'dicembre':11,'gen':0,'feb':1,'mar':2,'apr':3,'mag':4,'giu':5,'lug':6,'ago':7,'set':8,'ott':9,'nov':10,'dic':11};
+function parseDataOra(dataStr, oraStr){
+  if(!dataStr) return null;
+  dataStr = String(dataStr).trim().toLowerCase();
+  oraStr = String(oraStr || "00:00").trim();
+  let giorno, mese, anno;
+  let m = dataStr.match(/(\d{1,2})\s+([a-zà]+)\s+(\d{4})/);
+  if(m){ giorno = parseInt(m[1]); mese = MESI_ITA[m[2]]; anno = parseInt(m[3]); }
+  else if(dataStr.includes('/')){ let p = dataStr.split('/'); giorno = parseInt(p[0]); mese = parseInt(p[1])-1; anno = parseInt(p[2]); }
+  else if(dataStr.includes('-')){ let p = dataStr.split('-'); if(p[0].length === 4){ anno=parseInt(p[0]); mese=parseInt(p[1])-1; giorno=parseInt(p[2]); } else { giorno=parseInt(p[0]); mese=parseInt(p[1])-1; anno=parseInt(p[2]); } }
+  else { return null; }
+  if(mese===undefined || isNaN(giorno) || isNaN(anno)) return null;
+  let o = oraStr.match(/(\d{1,2})[:.](\d{2})/);
+  let ore = o ? parseInt(o[1]) : 0;
+  let minuti = o ? parseInt(o[2]) : 0;
+  return new Date(anno, mese, giorno, ore, minuti, 0);
+}
+function formatCountdown(ms){
+  if(ms < 0) ms = 0;
+  let tot = Math.floor(ms/1000);
+  let h = Math.floor(tot/3600);
+  let min = Math.floor((tot%3600)/60);
+  let sec = tot%60;
+  return String(h).padStart(2,'0')+":"+String(min).padStart(2,'0')+":"+String(sec).padStart(2,'0');
+}
+function parseCSV(text){
+  let righe = []; let riga = [], campo = '', inVirgolette = false;
+  for(let i=0;i<text.length;i++){
+    let c = text[i];
+    if(c === '"'){ if(inVirgolette && text[i+1] === '"'){ campo += '"'; i++; } else inVirgolette = !inVirgolette; }
+    else if(c === ',' && !inVirgolette){ riga.push(campo); campo=''; }
+    else if((c === '\n' || c === '\r') && !inVirgolette){
+      if(campo !== '' || riga.length>0){ riga.push(campo); righe.push(riga); riga=[]; campo=''; }
+      if(c === '\r' && text[i+1] === '\n') i++;
+    } else { campo += c; }
+  }
+  if(campo !== '' || riga.length>0){ riga.push(campo); righe.push(riga); }
+  return righe;
+}
+let programmi = [];
+let ultimoHashFoglio = "";
+let programmiBackup = [];
+async function carica(){
+  try{
+    let res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
+    let text = await res.text();
+    let nuovoHash = text.length + "_" + text;
+    if(nuovoHash === ultimoHashFoglio) return;
+    ultimoHashFoglio = nuovoHash;
+    let righe = parseCSV(text);
+    let nuoviProgrammi = [];
+    for(let i=1;i<righe.length;i++){
+      let r = righe[i];
+      if(!r[0] || !r[2] || !r[3]) continue;
+      let dataOra = parseDataOra(r[3], r[2]);
+      if(!dataOra) continue;
+      nuoviProgrammi.push({ titolo:r[0], descrizione:r[1]||'', ora:r[2], data:r[3], quando:dataOra });
+    }
+    if(nuoviProgrammi.length > 0){
+      programmi = nuoviProgrammi;
+      programmiBackup = nuoviProgrammi;
+      programmi.sort((a,b)=>a.quando - b.quando);
+      mostraLista();
+    }
+  }catch(e){ if(programmiBackup.length > 0) programmi = programmiBackup; }
+}
+function mostraLista(){
+  let html = "";
+  programmi.forEach(p=>{ html += `<div class="prog-item"><b>${p.titolo}</b><span>📅 ${p.data} - 🕒 ${p.ora}</span><span>${p.descrizione}</span></div>`; });
+  document.getElementById('lista').innerHTML = html || "";
+}
+function aggiorna(){
+  let ora = new Date();
+  document.getElementById('orologio').textContent = "Ora: " + ora.toLocaleTimeString('it-IT') + " - " + ora.toLocaleDateString('it-IT');
+  let prossimo = null; let inOndaOrario = null;
+  for(let p of programmi){
+    let diff = p.quando - ora;
+    if(diff <= 0 && diff > -4*60*60*1000){ inOndaOrario = p; }
+    if(diff > 0 && !prossimo){ prossimo = p; }
+  }
+  let titoloEl = document.getElementById('count-titolo');
+  let countEl = document.getElementById('countdown');
+  let labelEl = document.getElementById('count-label');
+  let detEl = document.getElementById('dettaglio');
+  if(isLiveMixxx){
+    if(inOndaOrario){
+      titoloEl.textContent = "🔴 " + inOndaOrario.titolo;
+      detEl.innerHTML = `📅 ${inOndaOrario.data} - 🕒 ${inOndaOrario.ora} • ${inOndaOrario.descrizione}`;
+    } else {
+      titoloEl.textContent = "🔴 RADIO SAMAX IN DIRETTA";
+      detEl.innerHTML = ultimoTitoloStream ? `🎵 ${ultimoTitoloStream}` : `🎙️ DJ in diretta con Mixxx`;
+    }
+    countEl.textContent = "IN ONDA";
+    countEl.className = "countdown in-onda";
+    labelEl.textContent = "Stai ascoltando ora - Mixxx in diretta";
+  } else if(inOndaOrario){
+    titoloEl.textContent = "🟡 " + inOndaOrario.titolo;
+    countEl.textContent = "IN ATTESA";
+    countEl.className = "countdown attesa";
+    labelEl.textContent = "Orario arrivato - DJ pannello in attesa di Mixxx";
+    detEl.innerHTML = `📅 ${inOndaOrario.data} - 🕒 ${inOndaOrario.ora} • In attesa che il DJ entri in diretta`;
+  } else if(prossimo){
+    titoloEl.textContent = prossimo.titolo;
+    countEl.textContent = formatCountdown(prossimo.quando - ora);
+    countEl.className = "countdown";
+    labelEl.textContent = "⏳ tra";
+    detEl.innerHTML = `📅 ${prossimo.data} - 🕒 ${prossimo.ora} • ${prossimo.descrizione}`;
+  } else {
+    titoloEl.textContent = "";
+    countEl.textContent = "--:--:--";
+    countEl.className = "countdown";
+    labelEl.textContent = "";
+    detEl.innerHTML = "";
+  }
+}
+carica();
+setInterval(aggiorna, 1000);
+setInterval(carica, 10000);
 </script>
 </body>
 </html>
